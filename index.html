@@ -3,38 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#F3EEE6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>DUFF</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* DUFF: warm paper ground, ink text, one orange accent; dark screens for welcome + assessment */
-:root{--paper:#F4F3EF;--card:#FFFFFF;--ink:#141414;--muted:#5C5B57;--line:#D6D3CB;--soft:#ECEAE4;--accent:#FF7A45;--dark2:#1F1F1D;--dline:#3A3A37;--dmuted:#B9B6AE}
+/* DUFF Calm Journal: cream ground, serif headings, soft cards, blue accent */
+:root{--paper:#F3EEE6;--card:#FFFDF9;--ink:#2B2620;--muted:#6E655A;--line:#E6DDD0;--soft:#EEE8DE;--accent:#3E5C76;--tint:#E6ECF2}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body.dark{background:var(--ink)}
 button,textarea,a{font-family:inherit}
-h1,h2,.disp{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.5px}
+h1{font-weight:400}
+h1,h2,.disp{font-family:Fraunces,Georgia,serif;letter-spacing:-.5px}
 #app{max-width:440px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 20px)}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:99px;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="dark">
+<body>
 
 <style>
-.w-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:56px;letter-spacing:-1.5px;line-height:1;margin-top:40px;color:var(--paper)}
-.w-tag{margin:20px 0 0;font-size:30px;line-height:1.2;font-weight:700;color:var(--paper);font-family:Inter,sans-serif;letter-spacing:-.4px}
-.w-rule{height:1px;background:var(--dline);margin:24px 0 18px}
-.w-motto{font-size:14px;font-weight:700;letter-spacing:1.2px;line-height:1.5;text-transform:uppercase;color:var(--paper)}
+.w-logo{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:56px;letter-spacing:-1.5px;line-height:1;margin-top:40px;color:var(--ink)}
+.w-tag{margin:20px 0 0;font-size:30px;line-height:1.2;font-weight:400;font-style:italic;color:var(--ink);font-family:Fraunces,Georgia,serif;letter-spacing:-.4px}
+.w-rule{height:1px;background:var(--line);margin:24px 0 18px}
+.w-motto{font-size:14px;font-weight:700;letter-spacing:1.2px;line-height:1.5;text-transform:uppercase;color:var(--ink)}
 .eyebrow{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
-.choice{width:100%;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;cursor:pointer;background:var(--dark2);color:var(--paper);border:2px solid var(--dline)}
-.choice.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.choice{width:100%;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.choice.on{background:var(--tint);border-color:var(--accent)}
 .choice .top{display:flex;justify-content:space-between;align-items:center;width:100%}
-.dot{width:20px;height:20px;border-radius:999px;border:2px solid #6B6963;flex:none}
-.on .dot{background:var(--accent);border:5px solid var(--ink)}
+.dot{width:20px;height:20px;border-radius:999px;border:2px solid #B9AE9F;flex:none}
+.on .dot{background:var(--accent);border:5px solid var(--card)}
 </style>
 <main id="app">
   <div class="w-logo">DUFF.</div>
@@ -46,36 +46,37 @@ h1,h2,.disp{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.5px}
 <style>
 .top-row{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .icon-btn{width:44px;height:44px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--soft);color:var(--ink)}
-.dark .icon-btn{background:#2A2A28;color:var(--paper)}
 .bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.bars i{height:6px;border-radius:999px;background:var(--dline)}
+.bars i{height:6px;border-radius:999px;background:var(--line)}
 .bars i.on{background:var(--accent)}
-.opt{height:54px;border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600;cursor:pointer;background:var(--dark2);color:var(--paper);border:2px solid var(--dline);width:100%}
-.opt.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.card{background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.opt{height:54px;border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line);width:100%}
+.opt.on{background:var(--tint);border-color:var(--accent)}
+.card{background:var(--card);border-radius:28px;padding:22px;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font:400 20px Archivo,sans-serif;color:#000}
+.meta span{background:var(--paper);border-radius:99px;padding:6px 12px}
 .chip{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--soft)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
 .seg button{height:40px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
-.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);min-height:48px;font-size:15px;font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
 .steps{display:flex;justify-content:space-between;padding:0 4px}
-.steps div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#8A8780}
-.steps b{width:12px;height:12px;border-radius:999px;border:2px solid #C9C5BC}
-.steps .on{color:var(--ink)}.steps .on b{background:var(--ink);border-color:var(--ink)}
+.steps div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.steps b{width:12px;height:12px;border-radius:999px;border:2px solid #B9AE9F}
+.steps .on{color:var(--ink)}.steps .on b{background:var(--accent);border-color:var(--accent)}
 .moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .moods button{height:44px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
-.moods button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-textarea{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;font-size:16px;resize:none;color:var(--ink);width:100%}
+.moods button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+textarea{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;font-size:16px;resize:none;color:var(--ink);width:100%}
 .lvl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.lvl i{height:8px;border-radius:999px;background:var(--soft)}.lvl i.on{background:var(--ink)}
+.lvl i{height:8px;border-radius:999px;background:var(--soft)}.lvl i.on{background:var(--accent)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
-.week i{display:block;width:32px;height:32px;margin:0 auto 6px;border-radius:999px;border:2px dashed #C9C5BC}.week i.on{background:var(--accent);border:0}
+.week i{display:block;width:32px;height:32px;margin:0 auto 6px;border-radius:999px;border:2px dashed #B9AE9F}.week i.on{background:var(--accent);border:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat{background:#fff;border-radius:18px;padding:14px}.stat.k{background:var(--ink);color:var(--paper)}
-.stat .n{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700}
-.stat .l{font-size:12px;font-weight:600;color:var(--muted)}.stat.k .l{color:#C9C5BC}
-nav.tabs{position:sticky;bottom:0;margin:auto -22px calc(-20px - env(safe-area-inset-bottom));padding:10px 12px calc(env(safe-area-inset-bottom) + 14px);background:#fff;border-top:1px solid #E4E1DA;display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{background:var(--card);border-radius:18px;padding:14px}.stat.k{background:var(--accent);color:#fff}
+.stat .n{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:700}
+.stat .l{font-size:12px;font-weight:600;color:var(--muted)}.stat.k .l{color:#fff}
+nav.tabs{position:sticky;bottom:0;margin:auto -22px calc(-20px - env(safe-area-inset-bottom));padding:10px 12px calc(env(safe-area-inset-bottom) + 14px);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;min-height:48px}
 nav.tabs button.on{color:var(--ink);font-weight:700}
 .coach{white-space:pre-line;margin:0;font-size:16px;line-height:1.5}
@@ -121,10 +122,51 @@ const CH=[
 ['a2','adapt','personal',1,'Say yes to the next reasonable invitation|Unless it’s unsafe or a real conflict — just go.','Let someone else choose your plans for an hour|Go along with it without changing anything.','—'],
 ['a3','adapt','exploration',2,'Go somewhere new with no plan|Pick turns at random. See where you end up.','Visit a store or street you’ve never been to|Go in and look around.','1 hr'],
 ['a4','adapt','physical',2,'Try a sport or activity you’ve never done|Climbing, a pickup game, a dance class — anything new to your body.','Try a new kind of exercise for 10 minutes|Yoga, jump rope, a new workout video.','1 hr'],
-['a5','adapt','creative',3,'Make something using only what you have at home|A meal, a gift, a piece of art — no buying anything.','Rearrange one part of your room|Move things around and live with it for a week.','1 hr']
+['a5','adapt','creative',3,'Make something using only what you have at home|A meal, a gift, a piece of art — no buying anything.','Rearrange one part of your room|Move things around and live with it for a week.','1 hr'],
+['s7','social','social',1,'Ask {person} how their week is going|Ask, then ask one follow-up about what they say.','Make eye contact and say hello to {person}|A smile and a hello is the whole task.','5 min'],
+['s8','social','social',1,'Ask someone for directions or the time {place}|Even if you could look it up. Thank them properly.','Thank someone by name today|Read the name tag or ask, then use it.','5 min'],
+['s9','social','social',2,'Learn one new thing about {person}|Ask about something they care about and let them talk.','Comment on something you share with {person}|The weather, the line, the class. One sentence.','10 min'],
+['s10','social','social',2,'Invite someone to join you for {activity}|Ask directly. A “no” still counts as done.','Message someone you haven’t talked to in a while|Send one real question, not just “hey”.','15 min'],
+['s11','social','personal',3,'Tell someone what you honestly appreciate about them|Face to face or on a call. Be specific.','Send a specific thank-you message|Say what they did and why it mattered.','10 min'],
+['s12','social','social',3,'Ask a question in front of a group|In class, a meeting or an event. Raise your hand early.','Add one comment to a group conversation|Say one thing you’d normally keep to yourself.','—'],
+['d7','discipline','personal',1,'Clear {space} completely|Finish it before doing anything fun.','Tidy {space} for 5 minutes|Set a timer and stop when it rings.','20 min'],
+['d8','discipline','personal',1,'Work for {minutes} minutes with your phone in another room|One task only until the timer ends.','Work for 5 minutes with your phone face down|One task, no checking.','30 min'],
+['d9','discipline','physical',2,'Finish your shower with 30 seconds of cool water|Cool, not painful. Skip it if you have a health reason to.','Make your bed right after getting up|Before you touch your phone.','5 min'],
+['d10','discipline','personal',2,'Do your hardest task first today|Nothing else until it’s started and moving.','Name your hardest task and do its first step|Open the file, find the number, lay out the tools.','45 min'],
+['d11','discipline','personal',3,'Go the whole day without your most distracting app|Move it off your home screen first.','Skip that app until noon|Check the clock, not the feed.','All day'],
+['d12','discipline','personal',3,'Practice a skill you’re bad at for {minutes} minutes|Stay with it when it gets frustrating.','Practice that skill for 5 minutes|Bad attempts count.','30 min'],
+['i6','independence','exploration',1,'Take yourself to {spot}|Go alone and stay long enough to look around.','Sit alone outside for 10 minutes|No headphones, no scrolling.','45 min'],
+['i7','independence','personal',1,'Ask for what you need yourself|At a counter, on the phone or by email, without someone doing it for you.','Order or pay for something yourself|You do the talking.','10 min'],
+['i8','independence','personal',2,'Sort out one appointment, bill or form yourself|Start to finish. Look up what you don’t know.','List the steps for one grown-up task|Then do step one.','30 min'],
+['i9','independence','exploration',2,'Plan and take a solo outing to {spot}|Choose the time and route yourself.','Plan a solo outing for this week|Pick the place, day and time.','2 hr'],
+['i10','independence','exploration',3,'Spend half a day out on your own|Make every call yourself. Tell someone where you’ll be.','Spend one hour out on your own|Choose where as you go.','Half day'],
+['i11','independence','personal',3,'Fix or build something without asking for help|Instructions and videos are fine. Skip electrical or risky repairs.','Look up how to fix one small thing|Then try the first step.','1 hr'],
+['o7','open','creative',1,'Watch something you’d normally skip|A documentary, a foreign film, a topic you wrote off.','Watch 10 minutes of it|Notice one thing you didn’t expect.','1 hr'],
+['o8','open','social',1,'Ask {person} what they’re into lately|Then look it up or try a bit of it.','Ask someone for a song recommendation|Listen to the whole song.','15 min'],
+['o9','open','social',2,'Ask someone to teach you something they enjoy|Be a beginner on purpose.','Ask someone why they like their hobby|Just listen.','30 min'],
+['o10','open','creative',2,'Make something in a style you don’t like|Draw, write or cook it, and find one thing that works.','Name three good things about something you dislike|Be honest about each one.','30 min'],
+['o11','open','personal',3,'Argue the other side of an opinion you hold|Write the strongest case against yourself.','Write down one belief you could be wrong about|And what would change your mind.','20 min'],
+['o12','open','exploration',3,'Attend a cultural event or place that’s new to you|Go respectfully and learn how things are done there.','Learn about a tradition you know little about|Read or watch for 10 minutes.','2 hr'],
+['a6','adapt','personal',1,'Do your usual routine in a different order|Notice where it feels off and keep going.','Swap one habit for a different one today|A new drink, seat or playlist.','—'],
+['a7','adapt','exploration',1,'Let a coin flip decide your next free hour|Heads goes out, tails tries something new at home.','Let a coin flip pick your next snack or drink|Accept the result.','1 hr'],
+['a8','adapt','social',2,'Let someone else plan an activity and go along|No edits, no backup plan.','Ask someone to choose for you once|Take what they pick.','2 hr'],
+['a9','adapt','creative',2,'Finish a creative task in only {minutes} minutes|Whatever you have when time is up is done.','Make something in 5 minutes|No restarting.','30 min'],
+['a10','adapt','exploration',3,'Get to a familiar place a completely new way|Different bus, path or mode. Keep it safe and allow extra time.','Change one part of your usual trip|One new turn.','1 hr'],
+['a11','adapt','personal',3,'Drop one plan today and do something unplanned|Pick a plan that won’t let anyone down.','Leave 30 minutes unplanned and see what you do|Decide only when it starts.','—']
 ].map(c=>{const[ft,fb]=c[4].split('|'),[st,sb]=c[5].split('|');return{id:c[0],pillar:c[1],cat:c[2],level:c[3],full:{t:ft,b:fb},small:{t:st,b:sb},time:c[6]}});
 const BYID=Object.fromEntries(CH.map(c=>[c.id,c]));
 const KEY='duff-state-v1';
+// dynamic details: each {slot} is rolled when a challenge is dealt
+const SLOTS={
+person:['a classmate or coworker','a neighbor','someone who works at a shop you visit','someone you only half know'],
+place:['at a coffee shop','at a store','at a park','at the library'],
+activity:['lunch','a walk','a coffee','a game'],
+space:['your desk','your closet','one drawer','your backpack','your phone’s photo roll'],
+spot:['a museum or gallery','a café you’ve never tried','a park across town','a bookstore','a local market'],
+minutes:['15','20','25']};
+const roll=()=>Object.fromEntries(Object.entries(SLOTS).map(([k,v])=>[k,v[Math.floor(Math.random()*v.length)]]));
+const fill=(text,v)=>text.replace(/\{(\w+)\}/g,(m,k)=>(v&&v[k])||(SLOTS[k]?SLOTS[k][0]:m));
+const shown=()=>{const t=S.today,c=BYID[t.id],x=t.mode==='small'?c.small:c.full;return{t:fill(x.t,t.vars),b:fill(x.b,t.vars)}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dstr=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
@@ -148,19 +190,32 @@ async function pushDb(){if(!dbDoc)return;if(writing){pending=true;return}writing
 }catch(e){}})();
 
 // ---------- game logic ----------
-const level=p=>Math.min(5,(S.start[p]||1)+Math.floor((S.xp[p]||0)/4));
+// assessment answers: 0 = Not at all comfortable ... 4 = Totally
+const comfort=p=>S.assess[PILLARS.findIndex(x=>x[0]===p)]??2;
+const startLevel=p=>[1,1,2,2,3][comfort(p)];
+const level=p=>Math.min(5,startLevel(p)+Math.floor((S.xp[p]||0)/4));
 const streakNow=()=>(S.lastDone===dstr()||S.lastDone===yest())?S.streak:0;
+// average "before" feeling over the last 3 in a pillar (null until there are 3)
+function trend(p){const h=S.history.filter(x=>x.pillar===p).slice(0,3);return h.length<3?null:h.reduce((a,x)=>a+x.moods[0],0)/3}
+const cap=p=>Math.min(3,level(p)+(trend(p)>=3?1:0));
+// least comfortable pillars get the most weight; it eases as you complete challenges there
+const need=p=>Math.max(1,[16,9,4,2,1][comfort(p)]/(1+(S.xp[p]||0)/8));
+function weighted(list,w){let r=Math.random()*list.reduce((a,x)=>a+w(x),0);for(const x of list){r-=w(x);if(r<=0)return x}return list[0]}
 function pick(exclude){
-  const recent=new Set(S.history.slice(0,8).map(h=>h.id).concat(exclude||[]));
-  const pathCats=S.path==='explorer'?['exploration','creative']:['social','personal','physical'];
-  let pool=CH.filter(c=>!recent.has(c.id)&&c.level<=Math.min(3,Math.ceil(level(c.pillar)/1.5)));
-  if(!pool.length)pool=CH.filter(c=>!(exclude||[]).includes(c.id));
-  const w=pool.map(c=>(6-level(c.pillar))*(pathCats.includes(c.cat)?2.5:1)*(c.level===Math.min(3,Math.ceil(level(c.pillar)/1.5))?1.5:1));
-  let r=Math.random()*w.reduce((a,b)=>a+b,0);
-  for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i].id}
-  return pool[0].id;
+  const skip=new Set(exclude||[]);
+  const recent=new Set(S.history.slice(0,15).map(h=>h.id));
+  const fits=c=>!skip.has(c.id)&&c.level<=cap(c.pillar);
+  let pool=CH.filter(c=>fits(c)&&!recent.has(c.id));
+  if(!pool.length)pool=CH.filter(fits);
+  const pillar=weighted([...new Set(pool.map(c=>c.pillar))],need);
+  const cats=S.path==='explorer'?['exploration','creative']:['social','personal','physical'];
+  return weighted(pool.filter(c=>c.pillar===pillar),c=>(cats.includes(c.cat)?1.5:1)*(c.level===cap(pillar)?2:1)).id;
 }
-function ensureToday(){if(!S.today||S.today.date!==dstr()){S.today={date:dstr(),id:pick(),mode:'full',committed:false,done:false,swaps:0,bonus:false};save()}}
+function defaultMode(id){const p=BYID[id].pillar,t=trend(p);
+  if(t!=null)return t<1?'small':'full';
+  return (comfort(p)===0||comfort(p)===2)&&!(S.xp[p]>0)?'small':'full'}
+function deal(extra,exclude){const id=pick(exclude);return Object.assign({date:dstr(),id,mode:defaultMode(id),vars:roll(),committed:false,done:false,swaps:0,bonus:false},extra)}
+function ensureToday(){if(!S.today||S.today.date!==dstr()||!BYID[S.today.id]){S.today=deal();save()}}
 
 function template(c,mode,m,note){
   const d=m[2]-m[0],b=MOODS[m[0]].toLowerCase(),a=MOODS[m[2]].toLowerCase();
@@ -179,7 +234,7 @@ async function askCoach(c,mode,m,note){
     const sample=await claude.use('sample');if(!sample)throw 0;
     const prompt=`You are the coach inside DUFF ("Do the Uncomfortable Frequently, Fearlessly"), an app that gives people small real-world challenges to step out of their comfort zone. Philosophy: progress over perfection, action over motivation, growth over competition.
 The user just finished a challenge and reflected on it. Reply in 2-3 short, warm, specific sentences that respond to how they felt (congratulate real effort, never gushing), then a blank line, then one line starting "Next time:" with one concrete tip to push a little further. Plain text, no emoji, no headings. If anything in their note suggests they were unsafe or in danger, gently put their safety first and suggest talking to someone they trust.
-Challenge (${PNAME[c.pillar]}, ${mode==='small'?'small step':'full challenge'}): ${(mode==='small'?c.small:c.full).t}
+Challenge (${PNAME[c.pillar]}, ${mode==='small'?'small step':'full challenge'}): ${shown().t}
 Feeling before: ${MOODS[m[0]]}. During: ${MOODS[m[1]]}. After: ${MOODS[m[2]]}.
 Their note: ${note?JSON.stringify(note):'(none)'}`;
     const r=await sample(prompt,{modelTier:'quick',onText:({text})=>{coach={text,loading:false};paintCoach()}});
@@ -191,7 +246,7 @@ function paintCoach(){const el=document.getElementById('coach');if(el){el.textCo
 
 function complete(){
   const t=S.today,c=BYID[t.id];
-  S.history.unshift({id:c.id,pillar:c.pillar,mode:t.mode,title:(t.mode==='small'?c.small:c.full).t,date:dstr(),moods:reflect.moods.slice(),note:reflect.note.trim().slice(0,500)});
+  S.history.unshift({id:c.id,pillar:c.pillar,mode:t.mode,title:shown().t,date:dstr(),moods:reflect.moods.slice(),note:reflect.note.trim().slice(0,500)});
   S.history=S.history.slice(0,100);
   S.xp[c.pillar]=(S.xp[c.pillar]||0)+(t.mode==='small'?1:2);
   if(S.lastDone!==dstr()){S.streak=S.lastDone===yest()?S.streak+1:1;S.lastDone=dstr()}
@@ -203,7 +258,7 @@ function complete(){
 // ---------- icons ----------
 const I={
 back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
-flame:'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF7A45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg>',
+flame:'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9DB8D2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg>',
 today:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',
 prog:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
 me:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
@@ -219,33 +274,46 @@ welcome(){return `
   <div class="w-rule"></div>
   <div class="w-motto">Do the Uncomfortable Frequently, Fearlessly.</div>
   <div style="flex-grow:1;min-height:32px"></div>
-  <div class="eyebrow" style="color:var(--dmuted);margin-bottom:12px" id="pl">Choose your path</div>
+  <div class="eyebrow" style="color:var(--muted);margin-bottom:12px" id="pl">Choose your path</div>
   <div role="radiogroup" aria-labelledby="pl" style="display:flex;flex-direction:column;gap:12px">
     ${[['challenger','The Challenger','Do the Uncomfortable','Face the things that make you uneasy and build real confidence.'],['explorer','The Explorer','Do the Unknown','Try what you’ve never tried and find out what’s out there.']].map(([id,n,t,b])=>{const on=S.path===id;return `
     <button class="choice ${on?'on':''}" role="radio" aria-checked="${on}" data-path="${id}">
       <span class="top"><span class="disp" style="font-size:22px;font-weight:700">${n}</span><span class="dot"></span></span>
-      <span class="eyebrow" style="color:${on?'var(--ink)':'var(--accent)'}">${t}</span>
-      <span style="font-size:15px;line-height:1.4;color:${on?'#3D3C39':'var(--dmuted)'}">${b}</span>
+      <span class="eyebrow" style="color:var(--accent)">${t}</span>
+      <span style="font-size:15px;line-height:1.4;color:#5A5249">${b}</span>
     </button>`}).join('')}
   </div>
-  <div style="font-size:13px;color:var(--dmuted);margin:12px 0 18px;text-align:center">You can switch paths anytime.</div>
-  <button class="btn" style="background:var(--accent);color:var(--ink)" data-act="start">Start</button>`},
+  <div style="font-size:13px;color:var(--muted);margin:12px 0 18px;text-align:center">You can switch paths anytime.</div>
+  <button class="btn" style="background:var(--accent);color:#fff" data-act="start">Start</button>`},
 
 assess(){const [p,q]=Q[qi],sel=S.assess[qi];return `
   <div class="top-row"><button class="icon-btn" data-act="qback" aria-label="${qi?'Previous question':'Back to welcome'}">${I.back}</button>
-  <div style="font-size:13px;font-weight:600;color:var(--dmuted)">Question ${qi+1} of 5</div><div style="width:44px"></div></div>
+  <div style="font-size:13px;font-weight:600;color:var(--muted)">Question ${qi+1} of 5</div><div style="width:44px"></div></div>
   <div class="bars" style="margin-top:20px">${Q.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div>
   <div style="display:flex;flex-direction:column;gap:10px;margin:32px 0 24px">
     <div class="eyebrow" style="color:var(--accent)">${PNAME[p]}</div>
-    <div style="font-size:16px;color:var(--dmuted)">How comfortable are you with…</div>
-    <h1 style="margin:0;font-size:32px;line-height:1.12;color:var(--paper)" id="qh">${q}</h1>
+    <div style="font-size:16px;color:var(--muted)">How comfortable are you with…</div>
+    <h1 style="margin:0;font-size:32px;line-height:1.12" id="qh">${q}</h1>
   </div>
   <div role="radiogroup" aria-labelledby="qh" style="display:flex;flex-direction:column;gap:10px;flex-grow:1">
-    ${COMFORT.map((l,i)=>`<button class="opt ${sel===i?'on':''}" role="radio" aria-checked="${sel===i}" data-ans="${i}"><span>${l}</span><span class="dot" style="${sel===i?'background:var(--accent);border:5px solid var(--ink)':''}"></span></button>`).join('')}
+    ${COMFORT.map((l,i)=>`<button class="opt ${sel===i?'on':''}" role="radio" aria-checked="${sel===i}" data-ans="${i}"><span>${l}</span><span class="dot" style="${sel===i?'background:var(--accent);border:5px solid var(--card)':''}"></span></button>`).join('')}
   </div>
-  <button class="btn" style="margin-top:24px;${sel==null?'background:#3A3A37;color:#8A8780':qi===4?'background:var(--accent);color:var(--ink)':'background:var(--paper);color:var(--ink)'}" data-act="qnext" ${sel==null?'disabled':''}>${qi===4?'Get my first challenge':'Next'}</button>`},
+  <button class="btn" style="margin-top:24px;${sel==null?'background:var(--line);color:var(--muted)':'background:var(--accent);color:#fff'}" data-act="qnext" ${sel==null?'disabled':''}>${qi===4?'See my results':'Next'}</button>`},
 
-today(){ensureToday();const t=S.today,c=BYID[t.id],x=t.mode==='small'?c.small:c.full,st=streakNow();
+focus(){const order=PILLARS.map(([p,n])=>({p,n,c:comfort(p)})).sort((a,b)=>a.c-b.c);
+  const top=order.filter(o=>o.c===order[0].c).map(o=>o.n);
+  return `
+  <div style="height:32px"></div>
+  <div class="eyebrow" style="color:var(--accent)">Your starting point</div>
+  <h1 style="margin:8px 0 12px;font-size:32px;line-height:1.15">${top.length===5?'We’ll work on all five evenly.':'We’ll start with '+esc(top.join(' and '))+'.'}</h1>
+  <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--muted)">The areas you’re least comfortable with come up most.</p>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    ${order.map(o=>`<div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px"><span>${o.n}</span><span style="color:var(--muted)">${COMFORT[o.c]} comfortable</span></div><div class="bars" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=o.c?'on':''}"></i>`).join('')}</div></div>`).join('')}
+  </div>
+  <div style="flex-grow:1;min-height:24px"></div>
+  <button class="btn" style="background:var(--accent);color:#fff" data-go="today">See my first challenge</button>`},
+
+today(){ensureToday();const t=S.today,c=BYID[t.id],x=shown(),st=streakNow();
   const stepIdx=t.done?4:t.committed?2:1;
   const d=new Date().toLocaleDateString(undefined,{weekday:'long'});
   return `
@@ -253,37 +321,38 @@ today(){ensureToday();const t=S.today,c=BYID[t.id],x=t.mode==='small'?c.small:c.
     <div class="pill">${I.flame} ${st}-day streak</div></div>
   <div style="margin:18px 0 20px">
     <div class="eyebrow" style="color:var(--muted)">${esc(d)} · ${S.path==='explorer'?'Explorer':'Challenger'}</div>
-    <h1 style="margin:4px 0 0;font-size:34px;line-height:1.1">${t.done?'Done for today':'Today’s challenge'}</h1>
+    <h1 style="margin:4px 0 0;font-size:34px;line-height:1.1">${t.done?'Done for today':'Today’s small act of courage'}</h1>
   </div>
   ${t.done?`
   <div class="card">
-    <div class="chip" style="align-self:flex-start;background:var(--accent)">Completed</div>
+    <div class="chip" style="align-self:flex-start;background:var(--tint)">Completed</div>
     <h2 style="margin:0;font-size:24px;line-height:1.15">${esc(x.t)}</h2>
-    <p style="margin:0;font-size:15px;line-height:1.5;color:#3D3C39">You showed up today. Come back tomorrow for a new one — or go again now.</p>
+    <p style="margin:0;font-size:15px;line-height:1.5;color:#5A5249">You showed up today. Come back tomorrow for a new one — or go again now.</p>
     <button class="btn ghost" data-act="bonus">Give me a bonus challenge</button>
   </div>`:`
   <div class="card">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip" style="background:var(--accent)">${CAT[c.cat]}</span><span class="chip">Builds: ${PNAME[c.pillar]}</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip" style="background:var(--tint)">${CAT[c.cat]}</span><span class="chip">Builds: ${PNAME[c.pillar]}</span></div>
     <div class="seg" role="group" aria-label="Challenge size">
       <button class="${t.mode==='full'?'on':''}" aria-pressed="${t.mode==='full'}" data-mode="full">Full challenge</button>
       <button class="${t.mode==='small'?'on':''}" aria-pressed="${t.mode==='small'}" data-mode="small">Small step</button>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <h2 style="margin:0;font-size:26px;line-height:1.15">${esc(x.t)}</h2>
-      <p style="margin:0;font-size:15px;line-height:1.5;color:#3D3C39">${esc(x.b)}</p>
+      <p style="margin:0;font-size:15px;line-height:1.5;color:#5A5249">${esc(x.b)}</p>
     </div>
-    <div style="font-size:13px;color:var(--muted);font-weight:500">${t.mode==='small'?'A few minutes':esc(c.time)} · Level ${c.level}${t.mode==='small'?' · small step':''}</div>
+    <div class="meta"><span>${t.mode==='small'?'A few minutes':esc(c.time==='—'?'Anytime':c.time)}</span><span>Level ${c.level}</span></div>
+    ${comfort(c.pillar)<=1?'<div style="font-size:13px;font-weight:600;color:var(--accent)">One of your focus areas</div>':''}
     ${t.committed?`
       <div style="font-size:14px;font-weight:600;background:var(--soft);border-radius:12px;padding:12px 14px">You’re in. Go do it — then come back and tell us how it went.</div>
-      <button class="btn" style="background:var(--accent);color:var(--ink)" data-act="reflect">I did it → Reflect</button>`:`
-      <button class="btn" style="background:var(--ink);color:var(--paper)" data-act="commit">Commit</button>
-      <button class="btn ghost" data-act="swap" ${t.swaps>=2?'disabled style="opacity:.5"':''}>${t.swaps>=2?'No swaps left today':'Swap challenge ('+(2-t.swaps)+' left)'}</button>`}
+      <button class="btn" style="background:var(--accent);color:#fff" data-act="reflect">I did it → Reflect</button>`:`
+      <button class="btn" style="background:var(--accent);color:#fff" data-act="commit">I’m in</button>
+      <button class="btn ghost" style="border:0;color:#000${t.swaps>=2?';opacity:.5':''}" data-act="swap" ${t.swaps>=2?'disabled':''}>${t.swaps>=2?'No swaps left today':'Not this one — show me another ('+(2-t.swaps)+' left)'}</button>`}
   </div>
   <p style="font-size:12px;color:var(--muted);margin:12px 4px 0;line-height:1.4">Uncomfortable ≠ unsafe. Skip or adapt anything that doesn’t feel right.</p>`}
   <div class="steps" style="margin:20px 0 24px" aria-label="Today’s progress">${['Open','Receive','Commit','Do','Reflect'].map((l,i)=>`<div class="${i<=stepIdx?'on':''}"><b></b>${l}</div>`).join('')}</div>
   ${tabs('today')}`},
 
-reflect(){const c=BYID[S.today.id],x=S.today.mode==='small'?c.small:c.full;return `
+reflect(){const x=shown();return `
   <div class="top-row" style="justify-content:flex-start;gap:12px"><button class="icon-btn" data-go="today" aria-label="Back to today">${I.back}</button>
     <div style="font-size:13px;font-weight:600;color:var(--muted)">Reflect · about 30 seconds</div></div>
   <div style="margin:16px 0 18px"><h1 style="margin:0;font-size:32px">How did it go?</h1>
@@ -302,11 +371,11 @@ reflect(){const c=BYID[S.today.id],x=S.today.mode==='small'?c.small:c.full;retur
   </div>
   <div style="flex-grow:1"></div>
   ${reflect.moods.includes(null)?'<div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:10px">Tap a number for before, during and after.</div>':''}
-  <button class="btn" style="background:var(--ink);color:var(--paper);${reflect.moods.includes(null)?'opacity:.4':''}" data-act="done" ${reflect.moods.includes(null)?'disabled':''}>Done</button>`},
+  <button class="btn" style="background:var(--accent);color:#fff;${reflect.moods.includes(null)?'opacity:.4':''}" data-act="done" ${reflect.moods.includes(null)?'disabled':''}>Done</button>`},
 
 result(){const h=S.history[0];return `
   <div style="height:24px"></div>
-  <div style="background:var(--accent);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:6px">
+  <div style="background:var(--accent);color:#fff;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:6px">
     <div class="eyebrow">Challenge complete</div>
     <div class="disp" style="font-size:34px;font-weight:700;line-height:1.05">${streakNow()}-day streak</div>
     <div style="font-size:15px;font-weight:600">+${h&&h.mode==='small'?1:2} ${h?PNAME[h.pillar]:''}</div>
@@ -316,7 +385,7 @@ result(){const h=S.history[0];return `
     <p class="coach" id="coach" aria-live="polite"></p>
   </div>
   <div style="flex-grow:1;min-height:24px"></div>
-  <button class="btn" style="background:var(--ink);color:var(--paper)" data-go="progress">See my progress</button>
+  <button class="btn" style="background:var(--accent);color:#fff" data-go="progress">See my progress</button>
   <button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-go="today">Back to today</button>`},
 
 progress(){const st=streakNow(),done=S.history.length,small=S.history.filter(h=>h.mode==='small').length;
@@ -356,7 +425,7 @@ profile(){return `
   </div>
   <div class="card" style="margin-top:18px;padding:20px;gap:12px">
     <h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">Put DUFF on your home screen</h2>
-    <p style="margin:0;font-size:14px;line-height:1.5;color:#3D3C39"><b>iPhone (Safari):</b> tap Share, then “Add to Home Screen”.<br><b>Android (Chrome):</b> tap ⋮, then “Add to Home screen”.</p>
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249"><b>iPhone (Safari):</b> tap Share, then “Add to Home Screen”.<br><b>Android (Chrome):</b> tap ⋮, then “Add to Home screen”.</p>
   </div>
   <div class="card" style="margin:18px 0 24px;padding:20px;gap:12px">
     <button class="btn ghost" data-act="retake">Retake the assessment</button>
@@ -366,7 +435,6 @@ profile(){return `
 };
 
 function render(){
-  document.body.classList.toggle('dark',view==='welcome'||view==='assess');
   app.innerHTML=V[view]()+(modal?modal:'');
   if(view==='result')paintCoach();
 }
@@ -385,15 +453,14 @@ app.addEventListener('click',e=>{
     case 'start':qi=0;return go(S.ready?'today':'assess');
     case 'qback':if(qi>0){qi--;return render()}return go('welcome');
     case 'qnext':if(qi<4){qi++;return render()}
-      Q.forEach(([p],i)=>{const v=S.assess[i]??2;S.start[p]=v<=1?1:v<=3?2:3});
-      S.ready=true;S.today=null;save();return go('today');
+      S.ready=true;S.today=null;save();return go('focus');
     case 'commit':S.today.committed=true;save();return render();
-    case 'swap':if(S.today.swaps<2){S.today.id=pick([S.today.id]);S.today.swaps++;S.today.mode='full';save()}return render();
+    case 'swap':if(S.today.swaps<2){S.today=deal({swaps:S.today.swaps+1,bonus:S.today.bonus},[S.today.id]);save()}return render();
     case 'reflect':reflect={moods:[null,null,null],note:''};return go('reflect');
     case 'done':if(!reflect.moods.includes(null))complete();return;
-    case 'bonus':S.today={date:dstr(),id:pick([S.today.id]),mode:'full',committed:false,done:false,swaps:0,bonus:true};save();return render();
+    case 'bonus':S.today=deal({bonus:true},[S.today.id]);save();return render();
     case 'retake':qi=0;return go('assess');
-    case 'reset':modal=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card"><h2 id="rt" style="margin:0;font-size:22px">Erase everything?</h2><p style="margin:0;font-size:15px;color:#3D3C39">Your streak, levels and reflections will be gone for good.</p><button class="btn" style="background:#B3261E;color:#fff" data-act="reset-yes">Erase my progress</button><button class="btn ghost" data-act="reset-no">Cancel</button></div></div>`;return render();
+    case 'reset':modal=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card"><h2 id="rt" style="margin:0;font-size:22px">Erase everything?</h2><p style="margin:0;font-size:15px;color:#5A5249">Your streak, levels and reflections will be gone for good.</p><button class="btn" style="background:#B3261E;color:#fff" data-act="reset-yes">Erase my progress</button><button class="btn ghost" data-act="reset-no">Cancel</button></div></div>`;return render();
     case 'reset-no':modal=null;return render();
     case 'reset-yes':S=fresh();save();qi=0;return go('welcome');
   }
