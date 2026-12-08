@@ -2,10 +2,10 @@
 
 Here to develop a ground-breaking new app.
 
-Do the
+**D**o the
 
-Uncomfortable
+**U**ncomfortable
 
-Frequently,
+**F**requently,
 
-Fearlessly.
+**F**earlessly.
