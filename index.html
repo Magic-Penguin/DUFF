@@ -313,13 +313,19 @@ async function doSignOut(force){
 }
 async function deleteAccount(password){
   const u=account.user;if(!u)return;
+  const msg=t=>{const el=document.getElementById('delmsg');if(el)el.textContent=t};
+  let dataGone=false;
   try{
     await FB.auth.reauthenticateWithCredential(u,FB.auth.EmailAuthProvider.credential(u.email,password));
-    cloudReady=false;
+    cloudReady=false;                       // stop any background save from re-creating the data
     await FB.store.deleteDoc(userDoc(u.uid));
+    dataGone=true;
     await FB.auth.deleteUser(u);
-    modal=null;render();
-  }catch(e){cloudReady=true;const el=document.getElementById('delmsg');if(el)el.textContent=authError(e)}
+    S=fresh();keep();modal=null;view='welcome';render();  // also wipe this device
+  }catch(e){
+    if(dataGone)msg('Your saved progress was deleted, but the account itself wasn’t. Tap delete again to finish.');
+    else{cloudReady=true;msg(authError(e))}
+  }
 }
 const dialog=(title,body,yes,act,extra)=>`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card"><h2 id="rt" style="margin:0;font-size:22px">${title}</h2><p style="margin:0;font-size:15px;color:#5A5249">${body}</p>${extra||''}<button class="btn" style="background:#B3261E;color:#fff" data-act="${act}">${yes}</button><button class="btn ghost" data-act="reset-no">Cancel</button></div></div>`;
 function accountCard(){
@@ -460,7 +466,8 @@ auth(){const up=form.mode==='signup';return `
     <div role="status" style="font-size:14px;color:#B3261E;min-height:20px">${esc(account.status==='off'?'Sign-in isn’t available here.':form.msg)}</div>
     <button type="submit" class="btn" style="background:var(--accent);color:var(--on)" ${form.busy||account.status!=='ready'?'disabled':''}>${form.busy?'One moment…':up?'Create account':'Sign in'}</button>
   </form>
-  ${up?'':'<button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-act="forgot">Forgot password?</button>'}`},
+  ${up?'':'<button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-act="forgot">Forgot password?</button>'}
+  <p style="font-size:13px;color:var(--muted);text-align:center;margin:12px 0">By continuing you agree to the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink)">Privacy Policy</a>.</p>`},
 
 assess(){const [p,q]=Q[qi],sel=S.assess[qi];return `
   <div class="top-row"><button class="icon-btn" data-act="qback" aria-label="${qi?'Previous question':'Back to welcome'}">${I.back}</button>
@@ -608,6 +615,7 @@ profile(){return `
     <button class="btn ghost" data-act="retake">Retake the assessment</button>
     <button class="btn ghost" style="color:#B3261E;border-color:#E8B4AE" data-act="reset">Erase all my progress</button>
   </div>
+  <p style="text-align:center;font-size:14px;margin:0 0 24px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink)">Privacy Policy</a></p>
   ${tabs('profile')}`}
 };
 
@@ -632,7 +640,7 @@ app.addEventListener('click',e=>{
     case 'retry':return loadCloud();
     case 'signout':return doSignOut(false);
     case 'signout-force':return doSignOut(true);
-    case 'delete':modal=dialog('Delete your account?','Your account, streak, levels and reflections will be permanently deleted. Enter your password to confirm.','Delete my account','delete-yes','<label class="field">Password<input id="f-del" type="password" autocomplete="current-password"></label><div id="delmsg" role="status" style="font-size:14px;color:#B3261E"></div>');return render();
+    case 'delete':modal=dialog('Delete your account?','Your account, streak, levels and reflections will be permanently deleted from DUFF’s servers and from this device. This can’t be undone. Enter your password to confirm.','Delete my account','delete-yes','<label class="field">Password<input id="f-del" type="password" autocomplete="current-password"></label><div id="delmsg" role="status" style="font-size:14px;color:#B3261E"></div>');return render();
     case 'delete-yes':return deleteAccount(document.getElementById('f-del').value);
   }
   if(d.path){setPath(d.path);return render()}
