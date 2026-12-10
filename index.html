@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3EEE6">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DUFF">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="DUFF: small real-world challenges that push you out of your comfort zone.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>DUFF</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -260,6 +267,13 @@ async function pushDb(){if(!dbDoc)return;if(writing){pending=true;return}writing
   if(remote&&remote.savedAt>S.savedAt){S=Object.assign(fresh(),remote);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(view==='welcome'&&S.ready)view='today';render()}
   else if(S.savedAt)pushDb();
 }catch(e){}})();
+
+// ---------- install as an app ----------
+let installEvt=null;
+const isInstalled=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='profile'&&!modal)render()});
+window.addEventListener('appinstalled',()=>{installEvt=null;if(view==='profile')render()});
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 // ---------- accounts (Firebase email + password) ----------
 // This config is meant to be public; the Firestore security rules are what protect the data.
@@ -639,8 +653,10 @@ profile(){return `
     <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">${S.path==='explorer'?'Do the Unknown: new places, foods, skills and experiences.':'Do the Uncomfortable: face the things that make you uneasy.'} Each path has its own challenges. A challenge you’ve already committed to stays.</p>
   </div>
   <div class="card" style="margin-top:18px;padding:20px;gap:12px">
-    <h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">Put DUFF on your home screen</h2>
-    <p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249"><b>iPhone (Safari):</b> tap Share, then “Add to Home Screen”.<br><b>Android (Chrome):</b> tap ⋮, then “Add to Home screen”.</p>
+    <h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">Get the DUFF app</h2>
+    ${isInstalled()?'<p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249">You’re using DUFF as an app. It also works offline.</p>':`
+    ${installEvt?'<button class="btn" style="background:var(--accent);color:var(--on)" data-act="install">Install DUFF</button>':''}
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249"><b>iPhone (Safari):</b> tap Share, then “Add to Home Screen”.<br><b>Android (Chrome):</b> tap ⋮, then “Install app” or “Add to Home screen”.</p>`}
   </div>
   <div class="card" style="margin:18px 0 24px;padding:20px;gap:12px">
     <button class="btn ghost" data-act="retake">Retake the assessment</button>
@@ -665,6 +681,7 @@ app.addEventListener('click',e=>{
   if(d.go)return go(d.go);
   if(d.authmode){form.mode=d.authmode;form.msg='';return render()}
   switch(d.act){
+    case 'install':{const ev=installEvt;installEvt=null;if(ev){ev.prompt();ev.userChoice&&ev.userChoice.finally(render)}return render()}
     case 'auth':form.back=view;form.msg='';return go('auth');
     case 'auth-back':return go(form.back||'welcome');
     case 'forgot':return resetPassword();
