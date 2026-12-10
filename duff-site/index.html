@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3EEE6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DUFF">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="DUFF: small real-world challenges that push you out of your comfort zone.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<title>DUFF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* DUFF Calm Journal: cream ground, serif headings, soft cards, blue accent */
+:root{--paper:#F3EEE6;--card:#FFFDF9;--ink:#2B2620;--muted:#6E655A;--line:#E6DDD0;--soft:#EEE8DE;--accent:#3E5C76;--tint:#E6ECF2;--on:#fff;--atext:#3E5C76}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,textarea,a{font-family:inherit}
+h1{font-weight:400}
+h1,h2,.disp{font-family:Fraunces,Georgia,serif;letter-spacing:-.5px}
+#app{max-width:440px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 20px)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:99px;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.w-logo{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:56px;letter-spacing:-1.5px;line-height:1;margin-top:40px;color:var(--ink)}
+.w-tag{margin:20px 0 0;font-size:30px;line-height:1.2;font-weight:400;font-style:italic;color:var(--ink);font-family:Fraunces,Georgia,serif;letter-spacing:-.4px}
+.w-rule{height:1px;background:var(--line);margin:24px 0 18px}
+.w-motto{font-size:14px;font-weight:700;letter-spacing:1.2px;line-height:1.5;text-transform:uppercase;color:var(--ink)}
+.eyebrow{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.choice{width:100%;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.choice.on{background:var(--tint);border-color:var(--accent)}
+.choice .top{display:flex;justify-content:space-between;align-items:center;width:100%}
+.dot{width:20px;height:20px;border-radius:999px;border:2px solid #B9AE9F;flex:none}
+.on .dot{background:var(--accent);border:5px solid var(--card)}
+</style>
+<main id="app">
+  <div class="w-logo">DUFF.</div>
+  <h1 class="w-tag">There’s more beyond what you know.</h1>
+  <div class="w-rule"></div>
+  <div class="w-motto">Do the Uncomfortable Frequently, Fearlessly.</div>
+</main>
+
+<style>
+.top-row{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.icon-btn{width:44px;height:44px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--soft);color:var(--ink)}
+.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bars i{height:6px;border-radius:999px;background:var(--line)}
+.bars i.on{background:var(--accent)}
+.opt{height:54px;border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line);width:100%}
+.opt.on{background:var(--tint);border-color:var(--accent)}
+.card{background:var(--card);border-radius:28px;padding:22px;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font:400 20px Archivo,sans-serif;color:#000}
+.meta span{background:var(--paper);border-radius:99px;padding:6px 12px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+.field input{height:52px;width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font:16px Inter,system-ui,sans-serif;color:var(--ink)}
+.avatar{width:56px;height:56px;border-radius:99px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--tint);font:600 24px Fraunces,Georgia,serif}
+.chip{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{height:40px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);min-height:48px;font-size:15px;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.steps{display:flex;justify-content:space-between;padding:0 4px}
+.steps div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.steps b{width:12px;height:12px;border-radius:999px;border:2px solid #B9AE9F}
+.steps .on{color:var(--ink)}.steps .on b{background:var(--accent);border-color:var(--accent)}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.moods button{height:44px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+.moods button.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+textarea{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;font-size:16px;resize:none;color:var(--ink);width:100%}
+.lvl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.lvl i{height:8px;border-radius:999px;background:var(--soft)}.lvl i.on{background:var(--accent)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.week i{display:block;width:32px;height:32px;margin:0 auto 6px;border-radius:999px;border:2px dashed #B9AE9F}.week i.on{background:var(--accent);border:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:18px;padding:14px}.stat.k{background:var(--accent);color:var(--on)}
+.stat .n{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:700}
+.stat .l{font-size:12px;font-weight:600;color:var(--muted)}.stat.k .l{color:var(--on)}
+nav.tabs{position:sticky;bottom:0;margin:auto -22px calc(-20px - env(safe-area-inset-bottom));padding:10px 12px calc(env(safe-area-inset-bottom) + 14px);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;min-height:48px}
+nav.tabs button.on{color:var(--ink);font-weight:700}
+.coach{white-space:pre-line;margin:0;font-size:16px;line-height:1.5}
+.hist{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--soft);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.modal .card{max-width:420px;width:100%}
+</style>
+
+<script>
+(function(){
+const PILLARS=[['social','Social confidence'],['discipline','Discipline'],['independence','Independence'],['open','Open-mindedness'],['adapt','Adaptability']];
+const PNAME=Object.fromEntries(PILLARS);
+const CAT={social:'Social',physical:'Physical',personal:'Personal',creative:'Creative',exploration:'Exploration'};
+const Q=[['social','Starting a conversation with someone you don’t know'],['discipline','Finishing something you’ve been putting off'],['independence','Doing an activity completely on your own'],['open','Trying something you’ve never considered'],['adapt','Plans changing at the last minute']];
+const COMFORT=['Not at all','A little','Somewhat','Very','Totally'];
+const MOODS=['Dreading it','Nervous','Okay','Good','Fired up'];
+// [id, pillar, category, level, full challenge, small step, time]
+const CH=[
+['s1','social','social',1,'Ask a stranger for a recommendation|At a coffee shop, bookstore or park, ask someone you don’t know what they’d recommend, and why. Then actually try it.','Ask the person serving you what they’d pick|Next time you order something, ask what they’d get. One question, that’s it.','15 min'],
+['s2','social','social',1,'Give a stranger a specific compliment|Not “nice shirt” — say exactly what you like and why.','Say hi to someone you usually walk past|A neighbor, a classmate, a coworker. Just “hey, how’s it going?”','5 min'],
+['s3','social','social',2,'Start a conversation with someone new|In class, at work, at the gym — someone you’ve never really talked to. Keep it going for a few minutes.','Ask someone new one question about their day|One question, and actually listen to the answer.','10 min'],
+['s4','social','personal',2,'Share an honest opinion in a group|When the conversation turns to something you have a view on, say it out loud instead of staying quiet.','Politely disagree with someone once today|“I actually see it differently…” is enough.','—'],
+['s5','social','social',3,'Introduce yourself at a club, event or meetup|Walk up, say your name, ask theirs. Stay for the conversation.','Introduce yourself in an online community you like|Post a real intro in a group, server or forum you’ve only lurked in.','30 min'],
+['s6','social','personal',3,'Make the phone call you’ve been avoiding|Call a business, a relative, anyone — instead of texting or emailing.','Call instead of text, once|Next time you’d send a text, call them instead.','10 min'],
+['d1','discipline','personal',1,'Finish one task you’ve been putting off|Pick the thing that keeps nagging you and get it done today.','Give it 10 focused minutes|Set a timer for 10 minutes on the task you’ve been avoiding. Stop when it rings if you want.','30 min'],
+['d2','discipline','physical',1,'Wake up 30 minutes early and use it on purpose|Read, stretch, plan, walk — anything but scrolling.','Get up on the first alarm|No snooze. Feet on the floor.','30 min'],
+['d3','discipline','physical',2,'Do a 20-minute workout, phone in another room|Any workout counts. No phone breaks.','Do 20 squats or push-ups, spread through the day|Four sets of five whenever you remember.','20 min'],
+['d4','discipline','personal',2,'Go the whole evening without social media|From dinner to bed, no feeds.','No phone for the first 30 minutes after you wake up|Leave it on the charger until you’re up and moving.','Evening'],
+['d5','discipline','personal',3,'Plan tomorrow tonight, then follow the plan|Write the plan down. Tomorrow, stick to it.','Write down 3 things you’ll do tomorrow|Just three. Tomorrow, check them off.','10 min'],
+['d6','discipline','physical',3,'Go for a run or long walk at sunrise|Set the alarm and watch the day start. Stick to a well-lit, familiar route and tell someone.','Take a 15-minute walk with no headphones|Just you and whatever’s around.','45 min'],
+['i1','independence','exploration',1,'Eat a meal alone at a café or restaurant|Sit down, order, eat. No phone as a shield.','Grab a coffee or snack somewhere by yourself|In and out is fine. Just go alone.','45 min'],
+['i2','independence','personal',1,'Make a decision today without asking anyone|What to eat, what to wear, what to do — your call, nobody else’s.','Choose your next meal without asking anyone|Decide and commit.','—'],
+['i3','independence','personal',2,'Cook a full meal you’ve never made|Pick a recipe, get the ingredients, make it start to finish.','Learn to make one simple dish|Eggs, pasta, a sandwich done right — something you can’t make yet.','1 hr'],
+['i4','independence','exploration',2,'Go to a movie, museum or event alone|Pick something you’d normally wait for a friend to do.','Take a solo walk somewhere new for 20 minutes|A park, a street, a neighborhood you haven’t explored.','2 hr'],
+['i5','independence','personal',3,'Handle something you’d normally ask someone else to do|Fix it, book it, figure it out yourself.','Look up the first step of something you usually hand off|Then do just that step.','1 hr'],
+['o1','open','creative',1,'Listen to a full album in a genre you never play|Start to finish. Notice what you actually like.','Listen to 3 songs from a genre you always skip|Give each one the whole song.','45 min'],
+['o2','open','exploration',1,'Order something you’ve never tried|At your next meal out, pick the thing you’d never normally pick.','Try one food you think you don’t like|One real bite. You might be wrong.','—'],
+['o3','open','social',2,'Ask someone with a different view to explain it|Your only job is to listen and understand. No arguing.','Read one article from a viewpoint you disagree with|Read it all the way through.','20 min'],
+['o4','open','creative',2,'Try a hobby you’ve never considered|Drawing, poetry, dancing, pottery — give it a real 30 minutes.','Spend 15 minutes sketching or writing anything|Doesn’t have to be good. Just make something.','30 min'],
+['o5','open','exploration',3,'Go to a class, club or meetup you’d never pick|Something outside your usual interests. Stay the whole time.','Find one local event outside your interests and save it|Look it up, put it in your calendar.','2 hr'],
+['o6','open','exploration',3,'Spend an afternoon somewhere you’ve never been|A town, a neighborhood, a trail. Tell someone where you’re going.','Spend an hour in a part of town you’ve never explored|Walk around, go into one place.','Half day'],
+['a1','adapt','exploration',1,'Take a completely different route somewhere you go often|School, work, the store — change the whole way.','Walk a different way for part of your day|Even one new street counts.','—'],
+['a2','adapt','personal',1,'Say yes to the next reasonable invitation|Unless it’s unsafe or a real conflict — just go.','Let someone else choose your plans for an hour|Go along with it without changing anything.','—'],
+['a3','adapt','exploration',2,'Go somewhere new with no plan|Pick turns at random in a busy, familiar-enough area, and keep your phone charged.','Visit a store or street you’ve never been to|Go in and look around.','1 hr'],
+['a4','adapt','physical',2,'Try a sport or activity you’ve never done|Climbing, a pickup game, a dance class — anything new to your body.','Try a new kind of exercise for 10 minutes|Yoga, jump rope, a new workout video.','1 hr'],
+['a5','adapt','creative',3,'Make something using only what you have at home|A meal, a gift, a piece of art — no buying anything.','Rearrange one part of your room|Move things around and live with it for a week.','1 hr'],
+['s7','social','social',1,'Ask {person} how their week is going|Ask, then ask one follow-up about what they say.','Make eye contact and say hello to {person}|A smile and a hello is the whole task.','5 min'],
+['s8','social','social',1,'Ask someone for directions or the time {place}|Even if you could look it up. Thank them properly.','Thank someone by name today|Read the name tag or ask, then use it.','5 min'],
+['s9','social','social',2,'Learn one new thing about {person}|Ask about something they care about and let them talk.','Comment on something you share with {person}|The weather, the line, the class. One sentence.','10 min'],
+['s10','social','social',2,'Invite someone to join you for {activity}|Ask directly. A “no” still counts as done.','Text someone a casual idea for something to do|No pressure. Just float it.','15 min'],
+['s11','social','personal',3,'Tell someone what you honestly appreciate about them|Face to face or on a call. Be specific.','Send a specific thank-you message|Say what they did and why it mattered.','10 min'],
+['s12','social','social',3,'Ask a question in front of a group|In class, a meeting or an event. Raise your hand early.','Add one comment to a group conversation|Say one thing you’d normally keep to yourself.','—'],
+['d7','discipline','personal',1,'Do the chore you’ve been dreading|Pick the one you keep avoiding and finish it today.','Start the chore for 5 minutes|Set a timer and stop when it rings.','20 min'],
+['d8','discipline','personal',1,'Work for {minutes} minutes with your phone in another room|One task only until the timer ends.','Work for 5 minutes with your phone face down|One task, no checking.','30 min'],
+['d9','discipline','physical',2,'Finish your shower with 30 seconds of cool water|Cool, not painful. Skip it if you have a health reason to.','Make your bed right after getting up|Before you touch your phone.','5 min'],
+['d10','discipline','personal',2,'Do your hardest task first today|Nothing else until it’s started and moving.','Name your hardest task and do its first step|Open the file, find the number, lay out the tools.','45 min'],
+['d11','discipline','personal',3,'Go the whole day without your most distracting app|Move it off your home screen first.','Skip that app until noon|Check the clock, not the feed.','All day'],
+['d12','discipline','personal',3,'Practice a skill you’re bad at for {minutes} minutes|Stay with it when it gets frustrating.','Practice that skill for 5 minutes|Bad attempts count.','30 min'],
+['i6','independence','exploration',1,'Take yourself to {spot}|Go alone, in daylight, and stay long enough to look around.','Sit alone outside for 10 minutes|No headphones, no scrolling.','45 min'],
+['i7','independence','personal',1,'Ask for what you need yourself|At a counter, on the phone or by email, without someone doing it for you.','Order or pay for something yourself|You do the talking.','10 min'],
+['i8','independence','personal',2,'Sort out one appointment, bill or form yourself|Start to finish. Look up what you don’t know.','List the steps for one grown-up task|Then do step one.','30 min'],
+['i9','independence','exploration',2,'Plan and take a solo outing to {spot}|Choose the time and route yourself, and tell someone your plan.','Plan a solo outing for this week|Pick the place, day and time.','2 hr'],
+['i10','independence','exploration',3,'Spend half a day out on your own|Make every call yourself. Tell someone where you’ll be.','Spend one hour out on your own|Choose where as you go.','Half day'],
+['o7','open','creative',1,'Watch something you’d normally skip|A documentary, a foreign film, a topic you wrote off.','Watch 10 minutes of it|Notice one thing you didn’t expect.','1 hr'],
+['o8','open','social',1,'Ask {person} what they’re into lately|Then look it up or try a bit of it.','Ask someone for a song recommendation|Listen to the whole song.','15 min'],
+['o9','open','social',2,'Ask someone to teach you something they enjoy|Be a beginner on purpose.','Ask someone why they like their hobby|Just listen.','30 min'],
+['o10','open','creative',2,'Make something in a style you don’t like|Draw, write or cook it, and find one thing that works.','Name three good things about something you dislike|Be honest about each one.','30 min'],
+['o11','open','personal',3,'Argue the other side of an opinion you hold|Write the strongest case against yourself.','Write down one belief you could be wrong about|And what would change your mind.','20 min'],
+['o12','open','exploration',3,'Attend a cultural event or place that’s new to you|Go respectfully and learn how things are done there.','Learn about a tradition you know little about|Read or watch for 10 minutes.','2 hr'],
+['a6','adapt','personal',1,'Do your usual routine in a different order|Notice where it feels off and keep going.','Swap one habit for a different one today|A new drink, seat or playlist.','—'],
+['a7','adapt','exploration',1,'Let a coin flip decide your next free hour|Heads goes out, tails tries something new at home.','Let a coin flip pick your next snack or drink|Accept the result.','1 hr'],
+['a8','adapt','social',2,'Let someone else plan an activity and go along|No edits, no backup plan.','Ask someone to choose for you once|Take what they pick.','2 hr'],
+['a9','adapt','creative',2,'Finish a creative task in only {minutes} minutes|Whatever you have when time is up is done.','Make something in 5 minutes|No restarting.','30 min'],
+['a10','adapt','exploration',3,'Get to a familiar place a completely new way|Different bus, path or mode. Keep it safe and allow extra time.','Change one part of your usual trip|One new turn.','1 hr'],
+['a11','adapt','personal',3,'Drop one plan today and do something unplanned|Pick a plan that won’t let anyone down.','Leave 30 minutes unplanned and see what you do|Decide only when it starts.','—'],
+['x2','social','social',1,'Ask a vendor or shop owner about something you’ve never seen|Let them explain what it is and how it’s used.','Ask what one unfamiliar item is|Listen to the answer.','10 min'],
+['x3','social','social',1,'Ask someone to teach you how to say hello in their language|Then use it with them.','Learn how to say thank you in a new language|Say it out loud three times.','10 min'],
+['x4','social','social',2,'Ask someone how they got into their job or hobby|Follow the story wherever it goes.','Ask someone where they grew up|Then ask what it was like.','15 min'],
+['x5','social','social',2,'Join a group activity you know nothing about|Tell them you’re new and ask how it works.','Find one beginner-friendly group near you|Save the next date.','1 hr'],
+['x6','social','social',2,'Ask a local for their favorite hidden spot|Then go there this week.','Ask someone their favorite place to eat|Add it to your list.','15 min'],
+['x7','social','social',3,'Go to a public community event and meet two new people|Ask each what brought them there.','Say hello to one new person at a public place|Keep it friendly and brief.','2 hr'],
+['x8','social','social',3,'Volunteer somewhere you’ve never been|Sign up through a real organization and talk to the others.','Look up one volunteer role and message them|Ask what a first shift is like.','Half day'],
+['x9','social','social',3,'Take a beginner class and partner with a stranger|Dance, cooking, language: anything with other people.','Sign up or save a date for a class|Pick one you’ve never tried.','2 hr'],
+['x10','discipline','personal',1,'Learn 10 words in a new language|Write them down and test yourself tonight.','Learn 3 words in a new language|Use one today.','15 min'],
+['x11','discipline','exploration',1,'Walk for {minutes} minutes and note five things you’ve never noticed|No headphones.','Notice one new thing on your usual route|Stop and really look.','25 min'],
+['x12','discipline','creative',1,'Follow a beginner tutorial for a new craft to the end|No quitting halfway.','Watch a tutorial and try the first step|Just the first one.','30 min'],
+['x13','discipline','creative',2,'Practice something brand new for {minutes} minutes|Stick with one thing the whole time.','Try something new for 5 minutes|Set a timer.','30 min'],
+['x14','discipline','exploration',2,'Get up early to see a part of your area at a quiet hour|Go somewhere public and safe.','Step outside first thing and look around|Stay 5 minutes.','45 min'],
+['x15','discipline','personal',2,'Research a topic you know nothing about and explain it to someone|Keep going until you can say it simply.','Read about an unfamiliar topic for 10 minutes|Write down one fact.','45 min'],
+['x16','discipline','creative',3,'Start a mini project in an unfamiliar skill|Set it up and make your first attempt today.','Choose the skill and set up your first session|Gather what you need and block 20 minutes.','1 hr'],
+['x17','discipline','exploration',3,'Plan a route you’ve never taken and finish all of it|Choose a safe, public route and check it first.','Map a new route for this week|Pick a day to do it.','2 hr'],
+['x18','independence','exploration',1,'Ride or walk one stop further than usual and explore|Stay in busy, safe areas and head back when you’ve seen something new.','Walk one block past where you normally turn|Look around, then head back.','30 min'],
+['x19','independence','creative',1,'Pick a recipe from a country you know little about|Choose it yourself and make a shopping list.','Choose one new snack on your own|Something you can’t already describe.','30 min'],
+['x20','independence','exploration',3,'Plan a solo day trip to a town you’ve never visited|Book or map it yourself and tell someone your plan.','Research one town you could visit|Find how you’d get there.','Half day'],
+['x21','independence','exploration',3,'Spend an evening at an unfamiliar venue on your own|A talk, show or night market. Tell someone where you’ll be.','Find an event you could attend alone|Check the time and cost.','2 hr'],
+['x22','open','creative',2,'Cook or taste a dish from an unfamiliar cuisine|Learn what goes in it first.','Try one unfamiliar ingredient|Check for allergies first.','1 hr'],
+['x25','adapt','exploration',3,'Spend two hours somewhere new with no map open|Stay in busy, familiar-enough areas and keep your phone charged.','Find your way for 10 minutes without the map|Check it only if you need to.','2 hr'],
+['x26','adapt','creative',3,'Make something with a material you’ve never used|Work out how as you go.','Handle a new tool or material for 10 minutes|See what it does.','1 hr'],
+['c1','independence','personal',2,'Say no to something you don’t want to do|Be kind and clear. No long excuse.','State one preference out loud|“I’d rather…” counts.','—'],
+['c2','independence','personal',2,'Return, exchange or question something yourself|Do the talking. Stay polite.','Ask a staff member for help|One clear question.','15 min'],
+['c3','independence','personal',3,'Make a decision you’ve been postponing and act on it|Choose, then take the first real step.','Write down the decision and your deadline|Two lines.','30 min'],
+['c4','open','personal',1,'Ask for honest feedback on one thing you do|Listen without defending yourself.','Ask someone one thing you could do better|Just say thanks.','10 min'],
+['c5','open','personal',1,'Admit you don’t know something|Say it out loud and ask them to explain.','Ask one question you think sounds basic|Ask it anyway.','—'],
+['c6','open','personal',1,'Admit one thing you were wrong about|Tell the person it involved.','Write down one recent mistake|And what you learned.','10 min'],
+['c7','open','social',2,'Let someone disagree with you without arguing back|Ask one question to understand their point.','Pause before replying in a disagreement|Count to five.','15 min'],
+['c8','open','personal',3,'Apologize to someone you owe an apology|Keep it simple, with no excuses. Skip it if contact isn’t safe.','Draft the apology|You decide later whether to send it.','15 min'],
+['c9','open','creative',3,'Share something you made and ask what people think|A drawing, writing, a recipe.','Show one person something you made|No disclaimers first.','20 min'],
+['c10','adapt','personal',1,'Start something before you feel ready|Pick one thing and begin within five minutes.','Do one thing without rehearsing it|Just go.','5 min'],
+['c11','adapt','social',2,'Step in when plans change and suggest a new one|Be the one who offers the backup.','Accept a change without complaining|Say “sure, let’s do that”.','—'],
+['c12','adapt','personal',3,'Take on a task you haven’t prepared for|Volunteer for something small and figure it out.','Offer to help with something unfamiliar|Say you’ll learn as you go.','1 hr'],
+['d13','discipline','physical',2,'Work out where other people can see you|A park, a gym floor or your front yard. Keep going even if you feel watched.','Do 10 squats or stretches outside|In view of the street or yard.','15 min'],
+['d14','discipline','physical',3,'Do the workout you keep skipping, properly|Push until it’s hard but safe, for 20 minutes. Stop if anything hurts.','Do the first 5 minutes of it|Just start.','30 min'],
+['d16','discipline','personal',2,'Sit in silence for 10 minutes with no phone|No music, no scrolling. Notice what comes up.','Sit for 3 minutes with nothing in your hands|Just breathe and notice.','10 min'],
+['s13','social','personal',2,'Ask for something you might hear “no” to|A discount, a favor, a seat swap. Hearing “no” is part of the point.','Ask for one small extra|A different table, extra sauce, a quick favor.','10 min'],
+['s14','social','social',3,'Say a few words to a group|Introduce yourself, give a toast or share an update. Under a minute is fine.','Practice saying it out loud to one person|Then say it again, a bit slower.','15 min'],
+['s15','social','personal',2,'Tell someone how you actually feel about something|A real answer, not “I’m fine”. Choose someone you trust.','Answer “how are you?” honestly once|Skip it if the moment doesn’t feel right.','—'],
+['s16','social','personal',3,'Start a conversation about something that matters to you|Not small talk. Say what you care about and why.','Tell someone one thing you care about|One sentence is enough.','15 min'],
+['s17','social','social',1,'Smile and say hi to three people|Walking past counts. Skip anyone who seems uneasy.','Smile at one person you pass|That’s it.','5 min'],
+['i12','independence','personal',2,'Ask for help with something you’d normally struggle through alone|Say it plainly: “Could you help me with…?”','Ask for help with one small thing|A reach, a direction, a quick question.','10 min'],
+['i13','independence','personal',3,'Say clearly what you need where you usually stay quiet|At work, school or home. Kind and direct.','Write down what you need and who to tell|Then pick a time.','15 min'],
+['a12','adapt','social',3,'Volunteer to take the lead when no one else will|A task, a plan or a conversation. Take the first step.','Offer to take one small piece of a group task|Just one piece.','30 min'],
+['a13','adapt','personal',3,'Say yes to a scary-but-safe opportunity|A role, an invite or a chance you’d usually turn down. Skip anything unsafe.','Ask what the opportunity would involve|Gather information before deciding.','—'],
+['x27','independence','exploration',2,'Eat on your own in a neighborhood you don’t know|Order something you can’t quite pronounce.','Look up one place in an unfamiliar neighborhood|Check the hours and how to get there.','1 hr'],
+['x28','independence','creative',2,'Teach yourself something new using only free resources|Pick it, find a beginner guide, finish the first lesson.','Pick one thing to teach yourself|Find a beginner guide for it.','45 min'],
+['x29','discipline','personal',3,'Spend a full hour learning something unfamiliar|Phone away, notes out. Stay with it when it gets confusing.','Spend 15 focused minutes on it|Phone in another room.','1 hr'],
+['x30','open','physical',3,'Take a beginner class in a style of movement you’ve never tried|Dance, climbing, martial arts, yoga. Tell the instructor you’re new.','Watch a beginner video and try one move|Just one.','1 hr'],
+['x31','adapt','exploration',2,'Visit a trail, park or beach you’ve never been to|Go in daylight and tell someone where you’re going.','Look up one outdoor spot near you|Check how to get there.','2 hr'],
+['x32','social','social',2,'Ask someone what to order and why|Pick a place serving food you don’t know well, then try their pick.','Ask what’s popular and order that|One question.','45 min'],
+['x33','open','exploration',3,'Spend a day being a tourist in your own city|Visit two places you’ve always skipped.','Look up one spot in your own city you’ve never visited|Save it to go to this week.','Half day'],
+['x35','discipline','exploration',1,'Spend 10 minutes learning about a place you’ve never visited|Look at its food, history or photos and note one thing you’d want to see.','Look up one fact about a faraway place|Share it with someone.','10 min'],
+['x36','social','social',1,'Ask someone about the place they’re from|What’s it like, and what should a visitor see?','Ask someone where they’d send a visitor in their hometown|One question.','10 min'],
+['o13','open','social',2,'Say “I’m not sure” instead of faking an answer|In a conversation, admit where your knowledge ends and ask a question.','Say “I don’t know” once today|Then be curious about the answer.','—'],
+['a14','adapt','personal',1,'Start the thing you’re about to put off, right now|Begin within one minute of noticing the urge to wait.','Count down 5-4-3-2-1 and start one small thing|Then keep going for two minutes.','5 min'],
+['a15','adapt','social',1,'Sit somewhere different in a place you always sit|At class, work or a café. Say hi to whoever is next to you.','Sit somewhere new for one meeting or meal|Just notice how it feels.','—'],
+['a16','adapt','personal',2,'Take the first step on something you feel unready for|Send the email, make the sign-up, show up. Ready is a feeling, not a requirement.','Name one thing you feel unready for|And write its very first step.','15 min'],
+['a17','adapt','social',2,'Speak up when a plan doesn’t suit you and suggest another|Kind and clear, with an alternative ready.','Suggest one small change to a plan|“Could we try… instead?”','—']
+].map(c=>{const[ft,fb]=c[4].split('|'),[st,sb]=c[5].split('|');return{id:c[0],pillar:c[1],cat:c[2],level:c[3],full:{t:ft,b:fb},small:{t:st,b:sb},time:c[6]}});
+// each challenge belongs to one path: Explorer = the unknown, everything else = Challenger = the uncomfortable
+const EXPLORE=new Set('i3 i6 i9 i10 o1 o2 o4 o5 o6 o7 o8 o9 o12 a1 a3 a4 a7 a10 a5 o10 a6 a9 a11'.split(' '));
+CH.forEach(c=>c.path=c.id[0]==='x'||EXPLORE.has(c.id)?'explorer':'challenger');
+const THEME={
+challenger:{accent:'#3E5C76',on:'#FFFFFF',atext:'#3E5C76',tint:'#E6ECF2',head:'Today’s act of courage',go:'I’m in',focus:'Face this first: ',why:'The areas that make you most uncomfortable come up most.',coach:'The user is on the Challenger path (doing the uncomfortable): speak to the courage it took.'},
+explorer:{accent:'#5E6B4E',on:'#FFFFFF',atext:'#5E6B4E',tint:'#E9EEE2',head:'Today’s step into the unknown',go:'Let’s explore',focus:'Explore here first: ',why:'The areas you know least comfortably come up most.',coach:'The user is on the Explorer path (doing the unknown): speak to curiosity and what they discovered.'}};
+const theme=()=>THEME[S.path]||THEME.challenger;
+const BYID=Object.fromEntries(CH.map(c=>[c.id,c]));
+const KEY='duff-state-v1';
+// dynamic details: each {slot} is rolled when a challenge is dealt
+const SLOTS={
+person:['a classmate or coworker','a neighbor','someone who works at a shop you visit','someone you only half know'],
+place:['at a coffee shop','at a store','at a park','at the library'],
+activity:['lunch','a walk','a coffee','a game'],
+space:['your desk','your closet','one drawer','your backpack','your phone’s photo roll'],
+spot:['a museum or gallery','a café you’ve never tried','a park across town','a bookstore','a local market'],
+minutes:['15','20','25']};
+const roll=()=>Object.fromEntries(Object.entries(SLOTS).map(([k,v])=>[k,v[Math.floor(Math.random()*v.length)]]));
+const fill=(text,v)=>text.replace(/\{(\w+)\}/g,(m,k)=>(v&&v[k])||(SLOTS[k]?SLOTS[k][0]:m));
+const fullOf=()=>{const t=S.today,c=BYID[t.id];return{t:fill(c.full.t,t.vars),b:fill(c.full.b,t.vars)}};
+const shown=()=>{const t=S.today,c=BYID[t.id],x=t.mode==='small'?c.small:c.full;return{t:fill(x.t,t.vars),b:fill(x.b,t.vars)}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dstr=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+const fresh=()=>({v:1,savedAt:0,path:'challenger',assess:[null,null,null,null,null],ready:false,start:{},xp:{social:0,discipline:0,independence:0,open:0,adapt:0},history:[],streak:0,lastDone:null,today:null});
+
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
+let view=S.ready?'today':'welcome', qi=0, reflect={moods:[null,null,null],note:''}, coach=null, modal=null;
+const app=document.getElementById('app');
+
+// ---------- persistence: this browser + (when signed in) the user's private db doc ----------
+let dbDoc=null, writing=false, pending=false;
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.savedAt=Date.now();keep();pushDb();pushCloud()}
+async function pushDb(){if(!dbDoc)return;if(writing){pending=true;return}writing=true;try{await dbDoc.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(pending){pending=false;pushDb()}}
+(async()=>{try{const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
+  dbDoc=db.collection('data/users/'+id).doc('duff');
+  const snap=await Promise.race([dbDoc.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
+  const remote=snap&&(typeof snap.data==='function'?snap.data():snap);
+  if(remote&&remote.savedAt>S.savedAt){S=Object.assign(fresh(),remote);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(view==='welcome'&&S.ready)view='today';render()}
+  else if(S.savedAt)pushDb();
+}catch(e){}})();
+
+// ---------- install as an app ----------
+let installEvt=null;
+const isInstalled=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='profile'&&!modal)render()});
+window.addEventListener('appinstalled',()=>{installEvt=null;if(view==='profile')render()});
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+// ---------- accounts (Firebase email + password) ----------
+// This config is meant to be public; the Firestore security rules are what protect the data.
+const FB_CONFIG={apiKey:'AIzaSyAQL_O3hxBgTHCK3Rw6utUihaLvSwOabwU',authDomain:'duff-26.firebaseapp.com',projectId:'duff-26',storageBucket:'duff-26.firebasestorage.app',messagingSenderId:'861940171564',appId:'1:861940171564:web:178da5705969e539fd2289'};
+const FB_URL='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+let FB=null, account={status:'loading',user:null,sync:''}, form={mode:'signup',name:'',email:'',msg:'',busy:false};
+let cloudReady=false, cloudBusy=false, cloudAgain=false;
+const userDoc=uid=>FB.store.doc(FB.db,'users',uid);
+async function writeCloud(){const u=account.user;await FB.store.setDoc(userDoc(u.uid),{state:JSON.stringify(S),savedAt:S.savedAt,name:u.displayName||''})}
+async function pushCloud(){
+  if(!FB||!account.user||!cloudReady)return;
+  if(cloudBusy){cloudAgain=true;return}
+  cloudBusy=true;
+  try{do{cloudAgain=false;await writeCloud()}while(cloudAgain&&account.user);setSync('saved')}catch(e){setSync('error')}
+  cloudBusy=false;
+}
+function setSync(v){if(account.sync===v)return;account.sync=v;if(view==='profile'&&!modal)render()}
+async function loadCloud(){
+  const u=account.user;cloudReady=false;account.sync='loading';
+  try{
+    const snap=await FB.store.getDoc(userDoc(u.uid));
+    if(account.user!==u)return;
+    const mine=S.owner===u.uid;
+    if(snap.exists()){
+      const d=snap.data();
+      if(!mine||d.savedAt>=S.savedAt)S=Object.assign(fresh(),JSON.parse(d.state));
+    }else if(S.owner&&!mine)S=fresh(); // never copy another account's data
+    S.owner=u.uid;keep();cloudReady=true;account.sync='saved';
+    if(!snap.exists()||S.savedAt>snap.data().savedAt)pushCloud();
+    if(view==='auth'||view==='welcome')view=S.ready?'today':view==='auth'?'welcome':view;
+  }catch(e){account.sync='error';if(view==='auth')view='profile'}
+  render();
+}
+async function initAccounts(){
+  try{
+    const [app,auth,store]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(FB_URL+n+'.js')));
+    const a=app.initializeApp(FB_CONFIG);
+    FB={auth,store,a:auth.getAuth(a),db:store.getFirestore(a)};
+    auth.onAuthStateChanged(FB.a,u=>{
+      account.status='ready';account.user=u;
+      if(u){if(!form.busy)loadCloud()}
+      else{cloudReady=false;account.sync='';if(S.owner){S=fresh();keep();view='welcome';modal=null}}
+      render();
+    });
+  }catch(e){account.status='off';render()}
+}
+const authError=e=>({'auth/email-already-in-use':'That email already has an account. Try signing in.','auth/invalid-email':'That email doesn’t look right.','auth/weak-password':'Use a password with at least 6 characters.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong password.','auth/user-not-found':'Wrong email or password.','auth/too-many-requests':'Too many tries. Wait a bit, then try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign-in isn’t turned on in Firebase yet.','auth/unauthorized-domain':'This website isn’t on Firebase’s authorized domains list yet.'}[e&&e.code]||'Something went wrong. Please try again.');
+async function submitAuth(password){
+  if(!FB||form.busy)return;
+  const email=form.email.trim(),name=form.name.trim().slice(0,40);
+  if(!email||!password||(form.mode==='signup'&&!name)){form.msg='Fill in every field.';return render()}
+  form.busy=true;form.msg='';render();
+  try{
+    if(form.mode==='signup'){
+      const c=await FB.auth.createUserWithEmailAndPassword(FB.a,email,password);
+      try{await FB.auth.updateProfile(c.user,{displayName:name})}catch(e){}
+      account.user=c.user;
+    }else account.user=(await FB.auth.signInWithEmailAndPassword(FB.a,email,password)).user;
+    form.busy=false;await loadCloud();
+  }catch(e){form.busy=false;form.msg=authError(e);render()}
+}
+async function resetPassword(){
+  if(!FB)return;const email=form.email.trim();
+  if(!email){form.msg='Type your email first, then tap “Forgot password?”.';return render()}
+  try{await FB.auth.sendPasswordResetEmail(FB.a,email);form.msg='If that email has an account, a reset link is on its way. Check spam too.'}catch(e){form.msg=authError(e)}
+  render();
+}
+async function doSignOut(force){
+  if(!force){
+    try{if(!cloudReady)throw 0;await Promise.race([writeCloud(),new Promise((_,r)=>setTimeout(r,8000))])}
+    catch(e){modal=dialog('Not backed up yet','Your latest progress couldn’t be saved online. If you sign out now, it will be lost from this phone.','Sign out anyway','signout-force');return render()}
+  }
+  modal=null;await FB.auth.signOut(FB.a);
+}
+async function deleteAccount(password){
+  const u=account.user;if(!u)return;
+  const msg=t=>{const el=document.getElementById('delmsg');if(el)el.textContent=t};
+  let dataGone=false;
+  try{
+    await FB.auth.reauthenticateWithCredential(u,FB.auth.EmailAuthProvider.credential(u.email,password));
+    cloudReady=false;                       // stop any background save from re-creating the data
+    await FB.store.deleteDoc(userDoc(u.uid));
+    dataGone=true;
+    await FB.auth.deleteUser(u);
+    S=fresh();keep();modal=null;view='welcome';render();  // also wipe this device
+  }catch(e){
+    if(dataGone)msg('Your saved progress was deleted, but the account itself wasn’t. Tap delete again to finish.');
+    else{cloudReady=true;msg(authError(e))}
+  }
+}
+const dialog=(title,body,yes,act,extra)=>`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card"><h2 id="rt" style="margin:0;font-size:22px">${title}</h2><p style="margin:0;font-size:15px;color:#5A5249">${body}</p>${extra||''}<button class="btn" style="background:#B3261E;color:#fff" data-act="${act}">${yes}</button><button class="btn ghost" data-act="reset-no">Cancel</button></div></div>`;
+function accountCard(){
+  const h2='<h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">';
+  const p='<p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">';
+  const u=account.user;
+  if(account.status==='loading')return `<div class="card" style="margin-bottom:18px;padding:20px;gap:12px">${h2}Account</h2>${p}Connecting…</p></div>`;
+  if(account.status==='off')return `<div class="card" style="margin-bottom:18px;padding:20px;gap:12px">${h2}Account</h2>${p}Sign-in isn’t available here. It needs an internet connection and your live DUFF website.</p></div>`;
+  if(!u)return `<div class="card" style="margin-bottom:18px;padding:20px;gap:12px">${h2}Save your progress</h2>${p}Right now it’s stored only on this device.</p><button class="btn" style="background:var(--accent);color:var(--on)" data-act="auth">Create account or sign in</button></div>`;
+  const name=u.displayName||u.email.split('@')[0];
+  const since=u.metadata&&u.metadata.creationTime?new Date(u.metadata.creationTime).toLocaleDateString(undefined,{month:'long',year:'numeric'}):'';
+  const sync={saved:'Progress saved to your account.',loading:'Loading your progress…',error:'Couldn’t reach your saved data. Changes are only on this device for now.'}[account.sync]||'';
+  return `<div class="card" style="margin-bottom:18px;padding:20px;gap:12px">
+    <div style="display:flex;gap:14px;align-items:center"><div class="avatar" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</div>
+      <div style="min-width:0"><div class="disp" style="font-size:22px;font-weight:600">${esc(name)}</div><div style="font-size:13px;color:var(--muted);overflow-wrap:anywhere">${esc(u.email)}</div></div></div>
+    ${p}${since?'Member since '+esc(since)+' · ':''}${S.history.length} ${S.history.length===1?'challenge':'challenges'} done · ${streakNow()}-day streak</p>
+    <p style="margin:0;font-size:13px;font-weight:600;color:${account.sync==='error'?'#B3261E':'var(--atext)'}" aria-live="polite">${sync}</p>
+    ${account.sync==='error'?'<button class="btn ghost" data-act="retry">Try again</button>':''}
+    <button class="btn ghost" data-act="signout">Sign out</button>
+    <button class="btn" style="background:none;min-height:44px;font-size:14px;font-weight:600;color:#B3261E;text-decoration:underline" data-act="delete">Delete my account</button></div>`;
+}
+
+// ---------- game logic ----------
+// assessment answers: 0 = Not at all comfortable ... 4 = Totally
+const comfort=p=>S.assess[PILLARS.findIndex(x=>x[0]===p)]??2;
+const startLevel=p=>[1,1,2,2,3][comfort(p)];
+const level=p=>Math.min(5,startLevel(p)+Math.floor((S.xp[p]||0)/4));
+const streakNow=()=>(S.lastDone===dstr()||S.lastDone===yest())?S.streak:0;
+// average "before" feeling over the last 3 in a pillar (null until there are 3)
+function trend(p){const h=S.history.filter(x=>x.pillar===p).slice(0,3);return h.length<3?null:h.reduce((a,x)=>a+x.moods[0],0)/3}
+const cap=p=>Math.min(3,level(p)+(trend(p)>=3?1:0));
+// least comfortable pillars get the most weight; it eases as you complete challenges there
+const need=p=>Math.max(1,[16,9,4,2,1][comfort(p)]/(1+(S.xp[p]||0)/8));
+function weighted(list,w){let r=Math.random()*list.reduce((a,x)=>a+w(x),0);for(const x of list){r-=w(x);if(r<=0)return x}return list[0]}
+function pick(exclude){
+  const skip=new Set(exclude||[]);
+  const recent=new Set(S.history.slice(0,15).map(h=>h.id));
+  const fits=c=>c.path===S.path&&!skip.has(c.id)&&c.level<=cap(c.pillar);
+  let pool=CH.filter(c=>fits(c)&&!recent.has(c.id));
+  if(!pool.length)pool=CH.filter(fits);
+  const pillar=weighted([...new Set(pool.map(c=>c.pillar))],need);
+  return weighted(pool.filter(c=>c.pillar===pillar),c=>c.level===cap(pillar)?2:1).id;
+}
+function defaultMode(id){const p=BYID[id].pillar,t=trend(p);
+  if(t!=null)return t<1?'small':'full';
+  return (comfort(p)===0||comfort(p)===2)&&!(S.xp[p]>0)?'small':'full'}
+function deal(extra,exclude){const id=pick(exclude);return Object.assign({date:dstr(),id,mode:defaultMode(id),vars:roll(),committed:false,done:false,swaps:0,bonus:false},extra)}
+function setPath(p){if(S.path===p)return;S.path=p;const t=S.today;
+  if(t&&!t.done&&!t.committed)S.today=deal({swaps:t.swaps,bonus:t.bonus});save()}
+function ensureToday(){if(!S.today||S.today.date!==dstr()||!BYID[S.today.id]){S.today=deal();keep()}}
+
+function template(c,mode,m,note){
+  const d=m[2]-m[0],b=MOODS[m[0]].toLowerCase(),a=MOODS[m[2]].toLowerCase();
+  let msg=d>=2?`You went from “${b}” to “${a}”. That gap is the whole point — the fear was bigger than the thing itself.`
+    :d===1?`Started at “${b}”, finished at “${a}”. Small shift, real progress. It gets easier every rep.`
+    :d===0?`You felt about the same the whole way through, and that’s normal. Showing up still counts — the next one will feel different.`
+    :`This one was rough, and you did it anyway. That’s exactly how ${PNAME[c.pillar].toLowerCase()} gets built.`;
+  if(S.path==='explorer')msg=d>0?`You went from “${b}” to “${a}”. You know something now that you didn’t before you tried.`
+    :d===0?`You felt about the same the whole way through, and that’s fine. Not every discovery is loud — you still went and looked.`
+    :`This one wasn’t what you hoped, and finding that out still counts as exploring.`;
+  if(note)msg+=` Hold on to what you noticed — it’ll help next time.`;
+  const tip=mode==='small'?'Next time: try the full challenge. You’ve already done the hardest part, which is starting.':'Next time: notice the moment right before you act. That’s the moment you’re training.';
+  const explore=mode==='small'?'Next time: try the full challenge and see what else is there.':'Next time: pick the option you know the least about.';
+  return msg+'\n\n'+(S.path==='explorer'?explore:tip);
+}
+async function askCoach(c,mode,m,note){
+  coach={text:'',loading:true};render();
+  const fallback=template(c,mode,m,note);
+  try{
+    const sample=await claude.use('sample');if(!sample)throw 0;
+    const prompt=`You are the coach inside DUFF ("Do the Uncomfortable Frequently, Fearlessly"), an app that gives people small real-world challenges to step out of their comfort zone. Philosophy: progress over perfection, action over motivation, growth over competition.
+The user just finished a challenge and reflected on it. Reply in 2-3 short, warm, specific sentences that respond to how they felt (congratulate real effort, never gushing), then a blank line, then one line starting "Next time:" with one concrete tip to push a little further. Plain text, no emoji, no headings. If anything in their note suggests they were unsafe or in danger, gently put their safety first and suggest talking to someone they trust.
+${theme().coach}
+Challenge (${PNAME[c.pillar]}, ${mode==='small'?'small step':'full challenge'}): ${shown().t}
+Feeling before: ${MOODS[m[0]]}. During: ${MOODS[m[1]]}. After: ${MOODS[m[2]]}.
+Their note: ${note?JSON.stringify(note):'(none)'}`;
+    const r=await sample(prompt,{modelTier:'quick',onText:({text})=>{coach={text,loading:false};paintCoach()}});
+    coach={text:(r&&r.text)||fallback,loading:false};
+  }catch(e){coach={text:fallback,loading:false}}
+  paintCoach();
+}
+function paintCoach(){const el=document.getElementById('coach');if(el){el.textContent=coach.loading?'Reading your reflection…':coach.text}}
+
+function complete(){
+  const t=S.today,c=BYID[t.id];
+  S.history.unshift({id:c.id,pillar:c.pillar,mode:t.mode,title:shown().t,date:dstr(),xp:t.mode==='small'?1:(t.upgraded?1:2),moods:reflect.moods.slice(),note:reflect.note.trim().slice(0,500)});
+  S.history=S.history.slice(0,100);
+  S.xp[c.pillar]=(S.xp[c.pillar]||0)+(t.mode==='small'?1:(t.upgraded?1:2));
+  if(S.lastDone!==dstr()){S.streak=S.lastDone===yest()?S.streak+1:1;S.lastDone=dstr()}
+  t.done=true;save();
+  askCoach(c,t.mode,reflect.moods,reflect.note.trim());
+  view='result';render();
+}
+
+// ---------- icons ----------
+const I={
+back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+flame:'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9DB8D2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg>',
+today:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',
+prog:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+me:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+spark:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>'
+};
+const tabs=on=>`<nav class="tabs" aria-label="Main">${[['today','Today',I.today],['progress','Progress',I.prog],['profile','Profile',I.me]].map(([v,l,i])=>`<button data-go="${v}" class="${on===v?'on':''}" ${on===v?'aria-current="page"':''}>${i}${l}</button>`).join('')}</nav>`;
+
+// ---------- views ----------
+const V={
+welcome(){return `
+  <div class="w-logo">DUFF.</div>
+  <h1 class="w-tag">There’s more beyond what you know.</h1>
+  <div class="w-rule"></div>
+  <div class="w-motto">Do the ${S.path==='explorer'?'Unknown':'Uncomfortable'} Frequently, Fearlessly.</div>
+  <div style="flex-grow:1;min-height:32px"></div>
+  <div class="eyebrow" style="color:var(--muted);margin-bottom:12px" id="pl">Choose your path</div>
+  <div role="radiogroup" aria-labelledby="pl" style="display:flex;flex-direction:column;gap:12px">
+    ${[['challenger','The Challenger','Do the Uncomfortable','Face the things that make you uneasy and build real confidence.'],['explorer','The Explorer','Do the Unknown','Try what you’ve never tried and find out what’s out there.']].map(([id,n,t,b])=>{const on=S.path===id;return `
+    <button class="choice ${on?'on':''}" role="radio" aria-checked="${on}" data-path="${id}">
+      <span class="top"><span class="disp" style="font-size:22px;font-weight:700">${n}</span><span class="dot"></span></span>
+      <span class="eyebrow" style="color:var(--atext)">${t}</span>
+      <span style="font-size:15px;line-height:1.4;color:#5A5249">${b}</span>
+    </button>`}).join('')}
+  </div>
+  <div style="font-size:13px;color:var(--muted);margin:12px 0 18px;text-align:center">You can switch paths anytime.</div>
+  <button class="btn" style="background:var(--accent);color:var(--on)" data-act="start">Start</button>
+  ${account.status==='ready'&&!account.user?'<button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-act="auth">Sign in or create account</button>':''}`},
+
+auth(){const up=form.mode==='signup';return `
+  <div class="top-row" style="justify-content:flex-start"><button class="icon-btn" data-act="auth-back" aria-label="Back">${I.back}</button></div>
+  <h1 style="margin:16px 0 8px;font-size:34px;line-height:1.1">${up?'Create your account':'Welcome back'}</h1>
+  <p style="margin:0 0 18px;font-size:15px;color:var(--muted);line-height:1.5">${up?'Keep your progress and reflections, on any phone.':'Sign in to pick up where you left off.'}</p>
+  <div class="seg" role="group" aria-label="Account" style="margin-bottom:18px">
+    <button class="${up?'on':''}" aria-pressed="${up}" data-authmode="signup">Create account</button>
+    <button class="${up?'':'on'}" aria-pressed="${!up}" data-authmode="signin">Sign in</button></div>
+  <form id="authform" novalidate style="display:flex;flex-direction:column;gap:14px">
+    ${up?`<label class="field">First name<input id="f-name" autocomplete="given-name" maxlength="40" value="${esc(form.name)}"></label>`:''}
+    <label class="field">Email<input id="f-email" type="email" autocomplete="email" autocapitalize="none" value="${esc(form.email)}"></label>
+    <label class="field">Password<input id="f-pass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'At least 6 characters':''}"></label>
+    <div role="status" style="font-size:14px;color:#B3261E;min-height:20px">${esc(account.status==='off'?'Sign-in isn’t available here.':form.msg)}</div>
+    <button type="submit" class="btn" style="background:var(--accent);color:var(--on)" ${form.busy||account.status!=='ready'?'disabled':''}>${form.busy?'One moment…':up?'Create account':'Sign in'}</button>
+  </form>
+  ${up?'':'<button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-act="forgot">Forgot password?</button>'}
+  <p style="font-size:13px;color:var(--muted);text-align:center;margin:12px 0">By continuing you agree to the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink)">Privacy Policy</a>.</p>`},
+
+assess(){const [p,q]=Q[qi],sel=S.assess[qi];return `
+  <div class="top-row"><button class="icon-btn" data-act="qback" aria-label="${qi?'Previous question':'Back to welcome'}">${I.back}</button>
+  <div style="font-size:13px;font-weight:600;color:var(--muted)">Question ${qi+1} of 5</div><div style="width:44px"></div></div>
+  <div class="bars" style="margin-top:20px">${Q.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin:32px 0 24px">
+    <div class="eyebrow" style="color:var(--atext)">${PNAME[p]}</div>
+    <div style="font-size:16px;color:var(--muted)">How comfortable are you with…</div>
+    <h1 style="margin:0;font-size:32px;line-height:1.12" id="qh">${q}</h1>
+  </div>
+  <div role="radiogroup" aria-labelledby="qh" style="display:flex;flex-direction:column;gap:10px;flex-grow:1">
+    ${COMFORT.map((l,i)=>`<button class="opt ${sel===i?'on':''}" role="radio" aria-checked="${sel===i}" data-ans="${i}"><span>${l}</span><span class="dot" style="${sel===i?'background:var(--accent);border:5px solid var(--card)':''}"></span></button>`).join('')}
+  </div>
+  <button class="btn" style="margin-top:24px;${sel==null?'background:var(--line);color:var(--muted)':'background:var(--accent);color:var(--on)'}" data-act="qnext" ${sel==null?'disabled':''}>${qi===4?'See my results':'Next'}</button>`},
+
+focus(){const order=PILLARS.map(([p,n])=>({p,n,c:comfort(p)})).sort((a,b)=>a.c-b.c);
+  const top=order.filter(o=>o.c===order[0].c).map(o=>o.n);
+  return `
+  <div style="height:32px"></div>
+  <div class="eyebrow" style="color:var(--atext)">Your starting point</div>
+  <h1 style="margin:8px 0 12px;font-size:32px;line-height:1.15">${top.length===5?'We’ll work on all five evenly.':theme().focus+esc(top.join(' and '))+'.'}</h1>
+  <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--muted)">${theme().why}</p>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    ${order.map(o=>`<div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px"><span>${o.n}</span><span style="color:var(--muted)">${COMFORT[o.c]} comfortable</span></div><div class="bars" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=o.c?'on':''}"></i>`).join('')}</div></div>`).join('')}
+  </div>
+  <div style="flex-grow:1;min-height:24px"></div>
+  <button class="btn" style="background:var(--accent);color:var(--on)" data-go="today">See my first challenge</button>`},
+
+today(){ensureToday();const t=S.today,c=BYID[t.id],x=shown(),st=streakNow();
+  const stepIdx=t.done?4:t.committed?2:1;
+  const d=new Date().toLocaleDateString(undefined,{weekday:'long'});
+  return `
+  <div class="top-row"><div class="disp" style="font-weight:700;font-size:26px">DUFF</div>
+    <div class="pill">${I.flame} ${st}-day streak</div></div>
+  <div style="margin:18px 0 20px">
+    <div class="eyebrow" style="color:var(--muted)">${esc(d)} · ${S.path==='explorer'?'Explorer':'Challenger'}</div>
+    <h1 style="margin:4px 0 0;font-size:34px;line-height:1.1">${t.done?'Done for today':theme().head}</h1>
+  </div>
+  ${t.done?`
+  <div class="card">
+    <div class="chip" style="align-self:flex-start;background:var(--tint)">Completed</div>
+    <h2 style="margin:0;font-size:24px;line-height:1.15">${esc(x.t)}</h2>
+    <p style="margin:0;font-size:15px;line-height:1.5;color:#5A5249">You showed up today. Come back tomorrow for a new one — or go again now.</p>
+    ${t.mode==='small'&&!t.upgraded?`<div style="background:var(--soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <div class="eyebrow" style="color:var(--atext)">Still available</div>
+      <div class="disp" style="font-size:20px;line-height:1.2">${esc(fullOf().t)}</div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249">${esc(fullOf().b)}</p>
+      <button class="btn" style="background:var(--accent);color:var(--on)" data-act="upgrade">Take on the full challenge</button></div>`:''}
+    <button class="btn ghost" data-act="bonus">Give me a bonus challenge</button>
+  </div>`:`
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip" style="background:var(--tint)">${CAT[c.cat]}</span><span class="chip">Builds: ${PNAME[c.pillar]}</span></div>
+    ${t.upgraded?'':`<div class="seg" role="group" aria-label="Challenge size">
+      <button class="${t.mode==='full'?'on':''}" aria-pressed="${t.mode==='full'}" data-mode="full">Full challenge</button>
+      <button class="${t.mode==='small'?'on':''}" aria-pressed="${t.mode==='small'}" data-mode="small">Small step</button>
+    </div>`}
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h2 style="margin:0;font-size:26px;line-height:1.15">${esc(x.t)}</h2>
+      <p style="margin:0;font-size:15px;line-height:1.5;color:#5A5249">${esc(x.b)}</p>
+    </div>
+    <div class="meta"><span>${t.mode==='small'?'A few minutes':esc(c.time==='—'?'Anytime':c.time)}</span><span>Level ${c.level}</span></div>
+    ${comfort(c.pillar)<=1?'<div style="font-size:13px;font-weight:600;color:var(--atext)">One of your focus areas</div>':''}
+    ${t.mode==='small'&&!t.committed?'<div style="font-size:13px;color:var(--muted)">The full challenge stays available after this small step.</div>':''}
+    ${t.upgraded?'<div style="font-size:13px;font-weight:600;color:var(--atext)">Going for the full challenge</div>':''}
+    ${t.committed?`
+      <div style="font-size:14px;font-weight:600;background:var(--soft);border-radius:12px;padding:12px 14px">You’re in. Go do it — then come back and tell us how it went.</div>
+      <button class="btn" style="background:var(--accent);color:var(--on)" data-act="reflect">I did it → Reflect</button>`:`
+      <button class="btn" style="background:var(--accent);color:var(--on)" data-act="commit">${theme().go}</button>
+      <button class="btn ghost" style="border:0;color:#000${t.swaps>=2?';opacity:.5':''}" data-act="swap" ${t.swaps>=2?'disabled':''}>${t.swaps>=2?'No swaps left today':'Not this one — show me another ('+(2-t.swaps)+' left)'}</button>`}
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin:12px 4px 0;line-height:1.4">Uncomfortable ≠ unsafe. Skip or adapt anything that doesn’t feel right.</p>`}
+  <div class="steps" style="margin:20px 0 24px" aria-label="Today’s progress">${['Open','Receive','Commit','Do','Reflect'].map((l,i)=>`<div class="${i<=stepIdx?'on':''}"><b></b>${l}</div>`).join('')}</div>
+  ${tabs('today')}`},
+
+reflect(){const x=shown();return `
+  <div class="top-row" style="justify-content:flex-start;gap:12px"><button class="icon-btn" data-go="today" aria-label="Back to today">${I.back}</button>
+    <div style="font-size:13px;font-weight:600;color:var(--muted)">Reflect · about 30 seconds</div></div>
+  <div style="margin:16px 0 18px"><h1 style="margin:0;font-size:32px">How did it go?</h1>
+    <div style="margin-top:6px;font-size:15px;color:var(--muted)">${esc(x.t)}</div></div>
+  <div class="card" style="padding:18px;border-radius:20px">
+    ${['Before','During','After'].map((l,r)=>{const sel=reflect.moods[r];return `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700" id="ml${r}"><span>${l}</span><span style="font-weight:600;color:var(--muted)">${sel==null?'':MOODS[sel]}</span></div>
+      <div class="moods" role="radiogroup" aria-labelledby="ml${r}">${MOODS.map((m,i)=>`<button class="${sel===i?'on':''}" role="radio" aria-checked="${sel===i}" aria-label="${l}: ${m}" data-mood="${r}:${i}">${i+1}</button>`).join('')}</div>
+    </div>`}).join('')}
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>1 = Dreading it</span><span>5 = Fired up</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin:18px 0">
+    <label for="note" style="font-size:14px;font-weight:700">One thing you noticed <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+    <textarea id="note" rows="2" maxlength="500" placeholder="e.g. Way less awkward than I expected">${esc(reflect.note)}</textarea>
+  </div>
+  <div style="flex-grow:1"></div>
+  ${reflect.moods.includes(null)?'<div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:10px">Tap a number for before, during and after.</div>':''}
+  <button class="btn" style="background:var(--accent);color:var(--on);${reflect.moods.includes(null)?'opacity:.4':''}" data-act="done" ${reflect.moods.includes(null)?'disabled':''}>Done</button>`},
+
+result(){const h=S.history[0];return `
+  <div style="height:24px"></div>
+  <div style="background:var(--accent);color:var(--on);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:6px">
+    <div class="eyebrow">Challenge complete</div>
+    <div class="disp" style="font-size:34px;font-weight:700;line-height:1.05">${streakNow()}-day streak</div>
+    <div style="font-size:15px;font-weight:600">+${h?(h.xp||(h.mode==='small'?1:2)):0} ${h?PNAME[h.pillar]:''}</div>
+  </div>
+  <div class="card" style="margin-top:18px;border-radius:20px;padding:20px;gap:10px">
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)">${I.spark} DUFF coach</div>
+    <p class="coach" id="coach" aria-live="polite"></p>
+  </div>
+  <div style="flex-grow:1;min-height:24px"></div>
+  ${S.today&&S.today.done&&S.today.mode==='small'&&!S.today.upgraded?'<button class="btn" style="background:var(--accent);color:var(--on);margin-bottom:10px" data-act="upgrade">Take on the full challenge too</button>':''}
+  <button class="btn" style="${S.today&&S.today.mode==='small'&&!S.today.upgraded?'background:none;border:1.5px solid var(--line);color:var(--ink)':'background:var(--accent);color:var(--on)'}" data-go="progress">See my progress</button>
+  <button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-go="today">Back to today</button>`},
+
+progress(){const st=streakNow(),done=S.history.length,small=S.history.filter(h=>h.mode==='small').length;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{l:d.toLocaleDateString(undefined,{weekday:'narrow'}),on:S.history.some(h=>h.date===dstr(d))}});
+  return `
+  <div class="top-row"><div class="disp" style="font-weight:700;font-size:26px">DUFF</div></div>
+  <h1 style="margin:14px 0 18px;font-size:34px;line-height:1.1">Your growth</h1>
+  <div class="stats">
+    <div class="stat k"><div class="n">${st}</div><div class="l">Day streak</div></div>
+    <div class="stat"><div class="n">${done}</div><div class="l">Challenges done</div></div>
+    <div class="stat"><div class="n">${small}</div><div class="l">Small steps</div></div>
+  </div>
+  <div class="card" style="margin-top:18px;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">5 pillars of growth</h2><span style="font-size:12px;font-weight:600;color:var(--muted)">Level 1–5</span></div>
+    ${PILLARS.map(([p,n])=>{const L=level(p);return `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>${n}</span><span style="color:var(--muted)">Lv ${L}</span></div><div class="lvl" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<L?'on':''}"></i>`).join('')}</div></div>`}).join('')}
+  </div>
+  <div class="card" style="margin-top:18px;padding:18px 20px;gap:12px">
+    <h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">Last 7 days</h2>
+    <div class="week">${days.map(d=>`<div><i class="${d.on?'on':''}"></i><span style="font-size:12px;font-weight:600;color:var(--muted)">${esc(d.l)}</span></div>`).join('')}</div>
+  </div>
+  <div class="card" style="margin:18px 0 24px;padding:18px 20px;gap:0">
+    <h2 style="margin:0 0 8px;font-size:17px;font-family:Inter;letter-spacing:0">Recent</h2>
+    ${done?S.history.slice(0,8).map(h=>`<div class="hist"><div><div style="font-weight:600">${esc(h.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(PNAME[h.pillar])} · ${esc(h.date)}${h.mode==='small'?' · small step':''}</div></div><div style="color:var(--muted);font-size:12px;white-space:nowrap;text-align:right">${esc(MOODS[h.moods[0]])}<br>→ ${esc(MOODS[h.moods[2]])}</div></div>`).join(''):'<p style="margin:0;font-size:14px;color:var(--muted)">Nothing yet. Your first challenge is waiting on the Today tab.</p>'}
+  </div>
+  ${tabs('progress')}`},
+
+profile(){return `
+  <div class="top-row"><div class="disp" style="font-weight:700;font-size:26px">DUFF</div></div>
+  <h1 style="margin:14px 0 18px;font-size:34px">Profile</h1>
+  ${accountCard()}
+  <div class="card" style="padding:20px">
+    <h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">Your path</h2>
+    <div class="seg" role="group" aria-label="Path">
+      <button class="${S.path==='challenger'?'on':''}" aria-pressed="${S.path==='challenger'}" data-setpath="challenger">Challenger</button>
+      <button class="${S.path==='explorer'?'on':''}" aria-pressed="${S.path==='explorer'}" data-setpath="explorer">Explorer</button>
+    </div>
+    <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">${S.path==='explorer'?'Do the Unknown: new places, foods, skills and experiences.':'Do the Uncomfortable: face the things that make you uneasy.'} Each path has its own challenges. A challenge you’ve already committed to stays.</p>
+  </div>
+  <div class="card" style="margin-top:18px;padding:20px;gap:12px">
+    <h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">Get the DUFF app</h2>
+    ${isInstalled()?'<p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249">You’re using DUFF as an app. It also works offline.</p>':`
+    ${installEvt?'<button class="btn" style="background:var(--accent);color:var(--on)" data-act="install">Install DUFF</button>':''}
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249"><b>iPhone (Safari):</b> tap Share, then “Add to Home Screen”.<br><b>Android (Chrome):</b> tap ⋮, then “Install app” or “Add to Home screen”.</p>`}
+  </div>
+  <div class="card" style="margin:18px 0 24px;padding:20px;gap:12px">
+    <button class="btn ghost" data-act="retake">Retake the assessment</button>
+    <button class="btn ghost" style="color:#B3261E;border-color:#E8B4AE" data-act="reset">Erase all my progress</button>
+  </div>
+  <p style="text-align:center;font-size:14px;margin:0 0 24px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink)">Privacy Policy</a></p>
+  ${tabs('profile')}`}
+};
+
+function render(){
+  document.documentElement&&document.documentElement.style.setProperty('--accent',theme().accent);
+  document.documentElement&&['tint','on','atext'].forEach(k=>document.documentElement.style.setProperty('--'+k,theme()[k]));
+  app.innerHTML=V[view]()+(modal?modal:'');
+  if(view==='result')paintCoach();
+}
+function go(v){view=v;modal=null;render();window.scrollTo(0,0)}
+
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='note')reflect.note=t.value;if(t.id==='f-name')form.name=t.value;if(t.id==='f-email')form.email=t.value});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='authform')submitAuth(document.getElementById('f-pass').value)});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.go)return go(d.go);
+  if(d.authmode){form.mode=d.authmode;form.msg='';return render()}
+  switch(d.act){
+    case 'install':{const ev=installEvt;installEvt=null;if(ev){ev.prompt();ev.userChoice&&ev.userChoice.finally(render)}return render()}
+    case 'auth':form.back=view;form.msg='';return go('auth');
+    case 'auth-back':return go(form.back||'welcome');
+    case 'forgot':return resetPassword();
+    case 'retry':return loadCloud();
+    case 'signout':return doSignOut(false);
+    case 'signout-force':return doSignOut(true);
+    case 'delete':modal=dialog('Delete your account?','Your account, streak, levels and reflections will be permanently deleted from DUFF’s servers and from this device. This can’t be undone. Enter your password to confirm.','Delete my account','delete-yes','<label class="field">Password<input id="f-del" type="password" autocomplete="current-password"></label><div id="delmsg" role="status" style="font-size:14px;color:#B3261E"></div>');return render();
+    case 'delete-yes':return deleteAccount(document.getElementById('f-del').value);
+  }
+  if(d.path){setPath(d.path);return render()}
+  if(d.setpath){setPath(d.setpath);return render()}
+  if(d.ans!=null){S.assess[qi]=+d.ans;save();return render()}
+  if(d.mode){S.today.mode=d.mode;save();return render()}
+  if(d.mood){const[r,i]=d.mood.split(':').map(Number);reflect.moods[r]=i;return render()}
+  switch(d.act){
+    case 'start':qi=0;return go(S.ready?'today':'assess');
+    case 'qback':if(qi>0){qi--;return render()}return go('welcome');
+    case 'qnext':if(qi<4){qi++;return render()}
+      S.ready=true;S.today=null;save();return go('focus');
+    case 'commit':S.today.committed=true;save();return render();
+    case 'swap':if(S.today.swaps<2){S.today=deal({swaps:S.today.swaps+1,bonus:S.today.bonus},[S.today.id]);save()}return render();
+    case 'upgrade':{const t=S.today;if(t&&t.done&&t.mode==='small'&&!t.upgraded){t.mode='full';t.upgraded=true;t.done=false;t.committed=true;save()}return go('today')}
+    case 'reflect':reflect={moods:[null,null,null],note:''};return go('reflect');
+    case 'done':if(!reflect.moods.includes(null))complete();return;
+    case 'bonus':S.today=deal({bonus:true},[S.today.id]);save();return render();
+    case 'retake':qi=0;return go('assess');
+    case 'reset':modal=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card"><h2 id="rt" style="margin:0;font-size:22px">Erase everything?</h2><p style="margin:0;font-size:15px;color:#5A5249">Your streak, levels and reflections will be gone for good, including the copy in your account.</p><button class="btn" style="background:#B3261E;color:#fff" data-act="reset-yes">Erase my progress</button><button class="btn ghost" data-act="reset-no">Cancel</button></div></div>`;return render();
+    case 'reset-no':modal=null;return render();
+    case 'reset-yes':S=Object.assign(fresh(),{owner:S.owner});save();qi=0;return go('welcome');
+  }
+});
+render();
+initAccounts();
+})();
+</script>
+</body>
+</html>
