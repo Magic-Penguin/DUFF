@@ -214,6 +214,7 @@ spot:['a museum or gallery','a café you’ve never tried','a park across town',
 minutes:['15','20','25']};
 const roll=()=>Object.fromEntries(Object.entries(SLOTS).map(([k,v])=>[k,v[Math.floor(Math.random()*v.length)]]));
 const fill=(text,v)=>text.replace(/\{(\w+)\}/g,(m,k)=>(v&&v[k])||(SLOTS[k]?SLOTS[k][0]:m));
+const fullOf=()=>{const t=S.today,c=BYID[t.id];return{t:fill(c.full.t,t.vars),b:fill(c.full.b,t.vars)}};
 const shown=()=>{const t=S.today,c=BYID[t.id],x=t.mode==='small'?c.small:c.full;return{t:fill(x.t,t.vars),b:fill(x.b,t.vars)}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dstr=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -411,9 +412,9 @@ function paintCoach(){const el=document.getElementById('coach');if(el){el.textCo
 
 function complete(){
   const t=S.today,c=BYID[t.id];
-  S.history.unshift({id:c.id,pillar:c.pillar,mode:t.mode,title:shown().t,date:dstr(),moods:reflect.moods.slice(),note:reflect.note.trim().slice(0,500)});
+  S.history.unshift({id:c.id,pillar:c.pillar,mode:t.mode,title:shown().t,date:dstr(),xp:t.mode==='small'?1:(t.upgraded?1:2),moods:reflect.moods.slice(),note:reflect.note.trim().slice(0,500)});
   S.history=S.history.slice(0,100);
-  S.xp[c.pillar]=(S.xp[c.pillar]||0)+(t.mode==='small'?1:2);
+  S.xp[c.pillar]=(S.xp[c.pillar]||0)+(t.mode==='small'?1:(t.upgraded?1:2));
   if(S.lastDone!==dstr()){S.streak=S.lastDone===yest()?S.streak+1:1;S.lastDone=dstr()}
   t.done=true;save();
   askCoach(c,t.mode,reflect.moods,reflect.note.trim());
@@ -511,20 +512,27 @@ today(){ensureToday();const t=S.today,c=BYID[t.id],x=shown(),st=streakNow();
     <div class="chip" style="align-self:flex-start;background:var(--tint)">Completed</div>
     <h2 style="margin:0;font-size:24px;line-height:1.15">${esc(x.t)}</h2>
     <p style="margin:0;font-size:15px;line-height:1.5;color:#5A5249">You showed up today. Come back tomorrow for a new one — or go again now.</p>
+    ${t.mode==='small'&&!t.upgraded?`<div style="background:var(--soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <div class="eyebrow" style="color:var(--atext)">Still available</div>
+      <div class="disp" style="font-size:20px;line-height:1.2">${esc(fullOf().t)}</div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249">${esc(fullOf().b)}</p>
+      <button class="btn" style="background:var(--accent);color:var(--on)" data-act="upgrade">Take on the full challenge</button></div>`:''}
     <button class="btn ghost" data-act="bonus">Give me a bonus challenge</button>
   </div>`:`
   <div class="card">
     <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip" style="background:var(--tint)">${CAT[c.cat]}</span><span class="chip">Builds: ${PNAME[c.pillar]}</span></div>
-    <div class="seg" role="group" aria-label="Challenge size">
+    ${t.upgraded?'':`<div class="seg" role="group" aria-label="Challenge size">
       <button class="${t.mode==='full'?'on':''}" aria-pressed="${t.mode==='full'}" data-mode="full">Full challenge</button>
       <button class="${t.mode==='small'?'on':''}" aria-pressed="${t.mode==='small'}" data-mode="small">Small step</button>
-    </div>
+    </div>`}
     <div style="display:flex;flex-direction:column;gap:8px">
       <h2 style="margin:0;font-size:26px;line-height:1.15">${esc(x.t)}</h2>
       <p style="margin:0;font-size:15px;line-height:1.5;color:#5A5249">${esc(x.b)}</p>
     </div>
     <div class="meta"><span>${t.mode==='small'?'A few minutes':esc(c.time==='—'?'Anytime':c.time)}</span><span>Level ${c.level}</span></div>
     ${comfort(c.pillar)<=1?'<div style="font-size:13px;font-weight:600;color:var(--atext)">One of your focus areas</div>':''}
+    ${t.mode==='small'&&!t.committed?'<div style="font-size:13px;color:var(--muted)">The full challenge stays available after this small step.</div>':''}
+    ${t.upgraded?'<div style="font-size:13px;font-weight:600;color:var(--atext)">Going for the full challenge</div>':''}
     ${t.committed?`
       <div style="font-size:14px;font-weight:600;background:var(--soft);border-radius:12px;padding:12px 14px">You’re in. Go do it — then come back and tell us how it went.</div>
       <button class="btn" style="background:var(--accent);color:var(--on)" data-act="reflect">I did it → Reflect</button>`:`
@@ -561,14 +569,15 @@ result(){const h=S.history[0];return `
   <div style="background:var(--accent);color:var(--on);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:6px">
     <div class="eyebrow">Challenge complete</div>
     <div class="disp" style="font-size:34px;font-weight:700;line-height:1.05">${streakNow()}-day streak</div>
-    <div style="font-size:15px;font-weight:600">+${h&&h.mode==='small'?1:2} ${h?PNAME[h.pillar]:''}</div>
+    <div style="font-size:15px;font-weight:600">+${h?(h.xp||(h.mode==='small'?1:2)):0} ${h?PNAME[h.pillar]:''}</div>
   </div>
   <div class="card" style="margin-top:18px;border-radius:20px;padding:20px;gap:10px">
     <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)">${I.spark} DUFF coach</div>
     <p class="coach" id="coach" aria-live="polite"></p>
   </div>
   <div style="flex-grow:1;min-height:24px"></div>
-  <button class="btn" style="background:var(--accent);color:var(--on)" data-go="progress">See my progress</button>
+  ${S.today&&S.today.done&&S.today.mode==='small'&&!S.today.upgraded?'<button class="btn" style="background:var(--accent);color:var(--on);margin-bottom:10px" data-act="upgrade">Take on the full challenge too</button>':''}
+  <button class="btn" style="${S.today&&S.today.mode==='small'&&!S.today.upgraded?'background:none;border:1.5px solid var(--line);color:var(--ink)':'background:var(--accent);color:var(--on)'}" data-go="progress">See my progress</button>
   <button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-go="today">Back to today</button>`},
 
 progress(){const st=streakNow(),done=S.history.length,small=S.history.filter(h=>h.mode==='small').length;
@@ -655,6 +664,7 @@ app.addEventListener('click',e=>{
       S.ready=true;S.today=null;save();return go('focus');
     case 'commit':S.today.committed=true;save();return render();
     case 'swap':if(S.today.swaps<2){S.today=deal({swaps:S.today.swaps+1,bonus:S.today.bonus},[S.today.id]);save()}return render();
+    case 'upgrade':{const t=S.today;if(t&&t.done&&t.mode==='small'&&!t.upgraded){t.mode='full';t.upgraded=true;t.done=false;t.committed=true;save()}return go('today')}
     case 'reflect':reflect={moods:[null,null,null],note:''};return go('reflect');
     case 'done':if(!reflect.moods.includes(null))complete();return;
     case 'bonus':S.today=deal({bonus:true},[S.today.id]);save();return render();
