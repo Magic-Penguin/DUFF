@@ -58,6 +58,8 @@ h1,h2,.disp{font-family:Fraunces,Georgia,serif;letter-spacing:-.5px}
 .bars i.on{background:var(--accent)}
 .opt{min-height:54px;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;line-height:1.3;font-size:16px;font-weight:600;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line);width:100%}
 .opt.on{background:var(--tint);border-color:var(--accent)}
+.rk{flex:none;width:28px;height:28px;border-radius:999px;background:var(--accent);color:var(--on);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.opt[aria-disabled=true]{opacity:.45}
 .opt small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
 .track{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}.track i{display:block;height:100%;border-radius:999px;background:var(--accent)}
 .card{background:var(--card);border-radius:28px;padding:22px;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
@@ -121,7 +123,7 @@ const PACES=[['Gently','Start with small steps and build up slowly.'],['Steadily
 const TIMES=['Up to 15 minutes','Up to 30 minutes','Up to an hour','An hour or more'];
 const NSTEPS=8;
 const STEPS=()=>[...QS[S.path].map(([p,q,o])=>({eyebrow:PNAME[p],lead:'Which sounds most like you?',q,opts:o.map(t=>({t}))})),
- {eyebrow:'Your focus',lead:'Pick one.',q:'Which area do you most want to grow?',opts:[...PILLARS.map(([p,n],i)=>({t:n,d:FOCUS_DESC[S.path][i]})),{t:'No preference',d:'Start with whatever I find hardest.'}]},
+ {eyebrow:'Your focus',lead:'Optional. Tap up to 3, in order of priority. One is fine.',q:'Which areas do you most want to grow?',multi:3,opts:[...PILLARS.map(([p,n],i)=>({t:n,d:FOCUS_DESC[S.path][i]})),{t:'No preference',d:'Start with whatever I find hardest.'}]},
  {eyebrow:'Your pace',lead:'Pick one.',q:'How hard should we push you?',opts:PACES.map(([t,d])=>({t,d}))},
  {eyebrow:'Your time',lead:'Pick one.',q:'How much time can you give on a typical day?',note:'When you’re short on time, longer challenges are offered as a small step.',opts:TIMES.map(t=>({t}))}];
 const COMFORT=['Not at all','A little','Somewhat','Very','Totally'];
@@ -283,8 +285,9 @@ const fresh=()=>({v:1,savedAt:0,path:'challenger',sets:{},prog:{},ready:false,st
 function norm(o){const s=Object.assign(fresh(),o);
   if(!s.sets||typeof s.sets!=='object')s.sets={};
   if(!s.prog||typeof s.prog!=='object')s.prog={};
-  if(!Object.keys(s.sets).length&&s.ready&&Array.isArray(s.assess))s.sets[s.path]={a:s.assess.slice(0,5),focus:5,pace:1,time:2,done:true};   // answers from the first version of the questions
+  if(!Object.keys(s.sets).length&&s.ready&&Array.isArray(s.assess))s.sets[s.path]={a:s.assess.slice(0,5),focus:[],pace:1,time:2,done:true};   // answers from the first version of the questions
   if(!Object.keys(s.prog).length&&s.history.length)for(const h of s.history.slice().reverse()){const r=s.prog[h.id]||(s.prog[h.id]={f:0,s:0,last:'',skipUntil:''});if(h.mode==='small')r.s++;else r.f++;r.last=h.date}
+  for(const k of Object.keys(s.sets)){const x=s.sets[k];if(x&&typeof x.focus==='number')x.focus=x.focus>=0&&x.focus<5?[x.focus]:[]}   // earlier versions kept a single choice
   return s}
 
 let S=fresh();
@@ -429,7 +432,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const LV=['Warm-up','Stretch','Bold'];
 const PACE_START=[[1,1,1,2,2],[1,1,2,2,3],[1,2,3,3,3]];   // starting level by [pace][comfort]
 const BUDGET=[15,30,60,Infinity];                         // minutes a day
-const DEFAULT_SET={a:[2,2,2,2,2],focus:5,pace:1,time:2};
+const DEFAULT_SET={a:[2,2,2,2,2],focus:[],pace:1,time:2};
 const blank=()=>({a:[null,null,null,null,null],focus:null,pace:null,time:null,done:false});
 const setOf=path=>S.sets[path]||(S.sets[path]=blank());
 // the answers that apply right now: this path's own, else the other path's, else middle-of-the-road defaults
@@ -439,7 +442,10 @@ const ansOf=i=>{const x=S.sets[S.path];if(!x)return null;const v=i<5?x.a[i]:i===
 const comfort=p=>eff().a[PILLARS.findIndex(x=>x[0]===p)]??2;
 const pace=()=>clamp(eff().pace??1,0,2);
 const budget=()=>BUDGET[clamp(eff().time??2,0,3)];
-const focusP=()=>{const f=eff().focus;return f!=null&&f>=0&&f<5?PILLARS[f][0]:null};
+// the areas you chose to grow, most important first (up to 3)
+const focusList=()=>{const f=eff().focus,l=Array.isArray(f)?f:typeof f==='number'?[f]:[];const out=[];for(const i of l)if(Number.isInteger(i)&&i>=0&&i<5&&!out.includes(PILLARS[i][0])&&out.length<3)out.push(PILLARS[i][0]);return out};
+const focusRank=p=>focusList().indexOf(p);                // 0 = top pick, -1 = not chosen
+const joinNames=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 const startLevel=p=>PACE_START[pace()][clamp(comfort(p),0,4)];
 const streakNow=()=>(S.lastDone===dstr()||S.lastDone===yest())?S.streak:0;
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
@@ -457,7 +463,7 @@ const cleared=p=>route(p).filter(c=>passed(c.id)).length;
 const curLevel=p=>{const f=ladder(p).find(c=>c.level>=floorLevel(p)&&!passed(c.id));return f?f.level:3};
 const stage=p=>{const n=route(p).length;return n&&cleared(p)>=n?'Mastered':LV[curLevel(p)-1]};
 // which pillar comes up: the least comfortable, your chosen focus, and less of the one you just did
-const need=p=>{let w=Math.max(1,[16,9,4,2,1][clamp(comfort(p),0,4)]/(1+(S.xp[p]||0)/8));if(focusP()===p)w*=2.5;return w};
+const need=p=>{let w=Math.max(1,[16,9,4,2,1][clamp(comfort(p),0,4)]/(1+(S.xp[p]||0)/8));const r=focusRank(p);if(r>=0)w*=[2.5,1.8,1.4][r];return w};
 const spread=p=>{const r=S.history.slice(0,2).map(h=>h.pillar);return r[0]===p?.15:r[1]===p?.6:1};
 function weighted(list,w){let r=Math.random()*list.reduce((a,x)=>a+w(x),0);for(const x of list){r-=w(x);if(r<=0)return x}return list[0]}
 // the next challenge on a pillar's ladder: the first one not cleared at or above your level.
@@ -489,7 +495,7 @@ function defaultMode(id){const c=BYID[id],p=c.pillar,r=S.prog[id]||{},t=trend(p)
 function whyLine(c){const r=S.prog[c.id]||{};
   if(r.s&&!r.f)return 'You’ve done the small step. This time, try the full one.';
   if(passed(c.id))return 'A refresher: you’ve done this one, so it’s about keeping it up.';
-  if(focusP()===c.pillar)return 'Your chosen focus area.';
+  if(focusRank(c.pillar)>=0)return 'One of the areas you chose to grow.';
   if(comfort(c.pillar)<=1)return 'One of your focus areas.';
   return ''}
 const nudge=()=>S.ready&&!tuned()?`<div class="card" style="margin:0 0 20px;padding:18px 20px;gap:10px"><div class="eyebrow" style="color:var(--atext)">Tune ${S.path==='explorer'?'Explorer':'Challenger'} to you</div><p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249">Your starting levels still come from the other path’s questions. Eight quick questions will fit these challenges to you.</p><button class="btn ghost" data-act="retake">Answer the questions</button></div>`:'';
@@ -591,7 +597,7 @@ auth(){const up=form.mode==='signup';return `
   ${up?'':'<button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-act="forgot">Forgot password?</button>'}
   <p style="font-size:13px;color:var(--muted);text-align:center;margin:12px 0">By continuing you agree to the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink)">Privacy Policy</a>.</p>`},
 
-assess(){const st=STEPS()[qi],sel=ansOf(qi);return `
+assess(){const st=STEPS()[qi],multi=!!st.multi,fs=multi&&Array.isArray(setOf(S.path).focus)?setOf(S.path).focus:null,sel=multi?(fs?1:null):ansOf(qi);return `
   <div class="top-row"><button class="icon-btn" data-act="qback" aria-label="${qi?'Previous question':S.ready?'Back to profile':'Back to welcome'}">${I.back}</button>
   <div style="font-size:13px;font-weight:600;color:var(--muted)">Question ${qi+1} of ${NSTEPS}</div><div style="width:44px"></div></div>
   <div class="bars" style="margin-top:20px;grid-template-columns:repeat(${NSTEPS},minmax(0,1fr))">${[...Array(NSTEPS)].map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div>
@@ -600,27 +606,28 @@ assess(){const st=STEPS()[qi],sel=ansOf(qi);return `
     <h1 style="margin:0;font-size:30px;line-height:1.12" id="qh">${esc(st.q)}</h1>
     <div style="font-size:15px;color:var(--muted)">${esc(st.lead)}</div>
   </div>
-  <div role="radiogroup" aria-labelledby="qh" style="display:flex;flex-direction:column;gap:10px;flex-grow:1">
-    ${st.opts.map((o,i)=>`<button class="opt ${sel===i?'on':''}" role="radio" aria-checked="${sel===i}" data-ans="${i}"><span>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</span><span class="dot" style="${sel===i?'background:var(--accent);border:5px solid var(--card)':''}"></span></button>`).join('')}
+  <div role="${multi?'group':'radiogroup'}" aria-labelledby="qh" style="display:flex;flex-direction:column;gap:10px;flex-grow:1">
+    ${multi?st.opts.map((o,i)=>{const r=i<5?fs?fs.indexOf(i):-1:-1,on=i<5?r>=0:!!fs&&fs.length===0;return `<button class="opt ${on?'on':''}" role="checkbox" aria-checked="${on}" ${i<5&&r<0&&fs&&fs.length>=st.multi?'aria-disabled="true"':''} data-ans="${i}"><span>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</span>${r>=0?`<span class="rk" aria-label="Priority ${r+1}">${r+1}</span>`:`<span class="dot" style="${on?'background:var(--accent);border:5px solid var(--card)':''}"></span>`}</button>`}).join(''):
+    st.opts.map((o,i)=>`<button class="opt ${sel===i?'on':''}" role="radio" aria-checked="${sel===i}" data-ans="${i}"><span>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</span><span class="dot" style="${sel===i?'background:var(--accent);border:5px solid var(--card)':''}"></span></button>`).join('')}
     ${st.note?`<p style="margin:2px 4px 0;font-size:13px;line-height:1.4;color:var(--muted)">${esc(st.note)}</p>`:''}
   </div>
   <button class="btn" style="margin-top:24px;${sel==null?'background:var(--line);color:var(--muted)':'background:var(--accent);color:var(--on)'}" data-act="qnext" ${sel==null?'disabled':''}>${qi===NSTEPS-1?'See my plan':'Next'}</button>`},
 
 focus(){const order=PILLARS.map(([p,n])=>({p,n,c:comfort(p),w:need(p)})).sort((a,b)=>b.w-a.w);
   const max=order[0].w,even=order.every(o=>o.w===max),top=order.filter(o=>o.w>=max*.6).slice(0,2).map(o=>o.n);
-  const e=eff(),fp=focusP(),has=S.today&&BYID[S.today.id];
+  const e=eff(),fl=focusList().map(p=>PNAME[p]),has=S.today&&BYID[S.today.id];
   return `
   <div style="height:32px"></div>
   <div class="eyebrow" style="color:var(--atext)">Your starting point</div>
   <h1 style="margin:8px 0 12px;font-size:32px;line-height:1.15">${even?'We’ll work on all five evenly.':theme().focus+esc(top.join(' and '))+'.'}</h1>
-  <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--muted)">${theme().why}${fp?' '+esc(PNAME[fp])+' is your chosen focus, so it comes up even more.':''}</p>
+  <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--muted)">${theme().why}${fl.length?' '+esc(joinNames(fl))+(fl.length>1?' are':' is')+' your chosen focus, so '+(fl.length>1?'they come':'it comes')+' up even more.':''}</p>
   <div style="display:flex;flex-direction:column;gap:16px">
     ${order.map(o=>`<div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px"><span>${o.n}</span><span style="color:var(--muted)">Starts at ${LV[startLevel(o.p)-1]}</span></div><div class="bars" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=o.c?'on':''}"></i>`).join('')}</div></div>`).join('')}
   </div>
   <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--muted)">The bars show how comfortable you are. Each area starts at the level shown and moves up as you complete challenges.</p>
   <div class="card" style="margin-top:20px;padding:18px 20px;gap:8px">
     <div class="eyebrow" style="color:var(--atext)">Your plan</div>
-    <div style="font-size:14px;line-height:1.6"><b>Pace:</b> ${PACES[clamp(e.pace??1,0,2)][0]}<br><b>Time:</b> ${TIMES[clamp(e.time??2,0,3)].toLowerCase()}${fp?`<br><b>Focus:</b> ${esc(PNAME[fp])}`:''}</div>
+    <div style="font-size:14px;line-height:1.6"><b>Pace:</b> ${PACES[clamp(e.pace??1,0,2)][0]}<br><b>Time:</b> ${TIMES[clamp(e.time??2,0,3)].toLowerCase()}${fl.length?`<br><b>${fl.length>1?'Focus, in order':'Focus'}:</b> ${esc(fl.length>1?fl.map((n,i)=>(i+1)+'. '+n).join(' · '):fl[0])}`:''}</div>
   </div>
   ${has?`<div class="card" style="margin-top:14px;padding:18px 20px;gap:8px">
     <div class="eyebrow" style="color:var(--atext)">Your first challenge</div>
@@ -757,7 +764,7 @@ profile(){return `
     <p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249"><b>iPhone (Safari):</b> tap Share, then “Add to Home Screen”.<br><b>Android (Chrome):</b> tap ⋮, then “Install app” or “Add to Home screen”.</p>`}
   </div>
   <div class="card" style="margin:18px 0 24px;padding:20px;gap:12px">
-    <p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">${tuned()?'Pace: '+PACES[pace()][0]+' · Time: '+TIMES[clamp(eff().time??2,0,3)].toLowerCase()+(focusP()?' · Focus: '+esc(PNAME[focusP()]):''):'Not tuned for this path yet.'}</p>
+    <p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">${tuned()?'Pace: '+PACES[pace()][0]+' · Time: '+TIMES[clamp(eff().time??2,0,3)].toLowerCase()+(focusList().length?' · Focus: '+esc(focusList().map(p=>PNAME[p]).join(', ')):''):'Not tuned for this path yet.'}</p>
     <button class="btn ghost" data-act="retake">Retake the questions</button>
     <button class="btn ghost" style="color:#B3261E;border-color:#E8B4AE" data-act="reset">Erase all my progress</button>
   </div>
@@ -792,7 +799,7 @@ app.addEventListener('click',e=>{
   }
   if(d.path){setPath(d.path);return render()}
   if(d.setpath){setPath(d.setpath);return render()}
-  if(d.ans!=null){const x=setOf(S.path),v=+d.ans;if(qi<5)x.a[qi]=v;else if(qi===5)x.focus=v;else if(qi===6)x.pace=v;else x.time=v;save();return render()}
+  if(d.ans!=null){const x=setOf(S.path),v=+d.ans;if(qi<5)x.a[qi]=v;else if(qi===5){let f=Array.isArray(x.focus)?x.focus.slice():[];if(v===5)f=[];else if(f.includes(v))f=f.filter(i=>i!==v);else if(f.length<3)f.push(v);x.focus=f}else if(qi===6)x.pace=v;else x.time=v;save();return render()}
   if(d.mode){S.today.mode=d.mode;save();return render()}
   if(d.mood){const[r,i]=d.mood.split(':').map(Number);reflect.moods[r]=i;return render()}
   switch(d.act){
