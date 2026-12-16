@@ -1,5 +1,6 @@
 // Accounts and cloud sync with Firebase (email + password). It tells the screen to redraw through `ui`, never touches the DOM.
 import { ui } from './ui.js';
+import { streakNow } from './streak.js';
 import { S, dstr, fresh, keep, norm, onSave, setState } from './state.js';
 import { dialog } from './html.js';
 import { resetSettings } from './settings.js';
@@ -103,7 +104,7 @@ export async function deleteAccount(password){
 const col=(...p)=>FB.store.collection(FB.db,...p), ref=(...p)=>FB.store.doc(FB.db,...p);
 const q=(c,f,op,v)=>FB.store.getDocs(FB.store.query(c,FB.store.where(f,op,v)));
 const myName=()=>(account.user.displayName||account.user.email.split('@')[0]);
-const mine=()=>buildSummary({history:S.history,streak:S.streak,name:myName(),extra:S.mine.filter(m=>m.done).map(m=>m.done.date)});
+const mine=()=>buildSummary({history:S.history,streak:streakNow(),name:myName(),extra:S.mine.filter(m=>m.done).map(m=>m.done.date),rests:S.rests});
 let lastPublished='';
 export async function publishProfile(force){
   if(!FB||!account.user||!social.on||!social.code)return;

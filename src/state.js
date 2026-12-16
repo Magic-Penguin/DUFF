@@ -4,7 +4,7 @@ import { BYID } from './data.js';
 export const KEY='duff-state-v1';
 export const dstr=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 export const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
-export const fresh=()=>({v:1,savedAt:0,path:'challenger',sets:{},prog:{},unlocked:{},ready:false,start:{},xp:{social:0,discipline:0,independence:0,open:0,adapt:0},history:[],mine:[],streak:0,lastDone:null,today:null});
+export const fresh=()=>({v:1,savedAt:0,path:'challenger',sets:{},prog:{},unlocked:{},ready:false,start:{},xp:{social:0,discipline:0,independence:0,open:0,adapt:0},history:[],mine:[],rests:[],favs:[],streak:0,lastDone:null,today:null});
 // Make sure saved data has the right shape, whatever is in it (a damaged save, an old version, hand-edited text).
 // Anything that doesn't fit is dropped or reset, so nothing later in the app has to cope with a wrong type.
 function clean(s){
@@ -26,6 +26,8 @@ function clean(s){
   if(!Array.isArray(s.mine))s.mine=[];
   s.mine=s.mine.filter(m=>plain(m)&&typeof m.id==='string'&&typeof m.title==='string'&&m.title.trim()).slice(0,30).map(m=>({id:m.id.slice(0,24),title:m.title.trim().slice(0,80),small:typeof m.small==='string'?m.small.slice(0,160):'',added:typeof m.added==='string'?m.added.slice(0,10):'',
     done:plain(m.done)&&moodsOk(m.done.moods)?{date:typeof m.done.date==='string'?m.done.date.slice(0,10):'',mode:m.done.mode==='small'?'small':'full',moods:m.done.moods.slice(),note:typeof m.done.note==='string'?m.done.note.slice(0,500):''}:null}));
+  s.rests=(Array.isArray(s.rests)?s.rests:[]).filter((d,i,a)=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&a.indexOf(d)===i).slice(0,30);
+  s.favs=(Array.isArray(s.favs)?s.favs:[]).filter((d,i,a)=>typeof d==='string'&&d.length<=40&&a.indexOf(d)===i).slice(0,30);
   if(!plain(s.sets))s.sets={};
   if(!plain(s.prog))s.prog={};
   if(!plain(s.unlocked))s.unlocked={};
@@ -33,6 +35,7 @@ function clean(s){
   for(const k of Object.keys(s.prog))if(!plain(s.prog[k]))delete s.prog[k];
   for(const k of Object.keys(s.unlocked))if(!Number.isInteger(s.unlocked[k])||s.unlocked[k]<1||s.unlocked[k]>3)delete s.unlocked[k];
   if(!plain(s.today)||typeof s.today.id!=='string'||!BYID[s.today.id])s.today=null;
+  if(s.today&&!(Number.isInteger(s.today.before)&&s.today.before>=0&&s.today.before<=4))delete s.today.before;
 }
 // bring saved data from any earlier version up to date
 export function norm(o){

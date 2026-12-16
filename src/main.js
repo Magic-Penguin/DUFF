@@ -2,12 +2,13 @@
 import { ui } from './ui.js';
 import { mineReply, template } from './coach.js';
 import { S, dstr, fresh, save, setState } from './state.js';
-import { addDays, addMine, capped, completeMine, deal, pg, removeMine, recordCompletion, refreshUnlock, setOf, setPath, theme } from './engine.js';
+import { addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav } from './engine.js';
 import { BYID, NSTEPS, PILLARS } from './data.js';
 import { V, ladderInfo } from './views.js';
 import { addFriend, answerRequest, cheerFriend, deleteAccount, disableSharing, doSignOut, enableSharing, form, initAccounts, loadCloud, newCode, refreshFriends, removeFriend, resetPassword, submitAuth } from './cloud.js';
 import { inviteLink, parseInvite, showCode, social } from './friends.js';
 import { dialog } from './html.js';
+import { catchUp, takeRest, undoRest } from './streak.js';
 import { resetSettings, setSetting, settings } from './settings.js';
 
 // let the account code ask for a redraw without importing this file
@@ -20,6 +21,7 @@ try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))naviga
 function askCoach(c,mode,m,note){ui.coach={text:template(c,mode,m,note),loading:false}}
 function paintCoach(){const el=document.getElementById('coach');if(el){el.textContent=ui.coach.loading?'Reading your reflection…':ui.coach.text}}
 function complete(){
+  ui.undo=snapshot('done');
   const t=S.today,c=recordCompletion(ui.reflect.moods,ui.reflect.note);
   askCoach(c,t.mode,ui.reflect.moods,ui.reflect.note.trim());
   ui.view='result';render();
@@ -28,15 +30,24 @@ function render(){
   if(S.ready)PILLARS.forEach(([p])=>refreshUnlock(p));   // keep unlocked levels current for whatever is on screen
   document.documentElement&&document.documentElement.style.setProperty('--accent',theme().accent);
   document.documentElement&&['tint','on','atext'].forEach(k=>document.documentElement.style.setProperty('--'+k,theme()[k]));
-  document.documentElement.style.setProperty('--zoom',settings.textSize==='large'?'1.15':'1');
+  document.documentElement.style.setProperty('--zoom',{normal:'1',large:'1.15',xl:'1.3'}[settings.textSize]||'1');
+  document.body.classList.toggle('reduce',settings.motion==='reduce');   // "system" leaves it to the device's own setting (see the CSS)
+  document.body.classList.toggle('hc',settings.contrast==='high');
   app.innerHTML=V[ui.view]()+(ui.modal?ui.modal:'');
   if(ui.view==='result')paintCoach();
+  if(ui.modal)focusTop('[role=dialog] button');
 }
-function go(v){ui.view=v;ui.modal=null;render();window.scrollTo(0,0);if(v==='friends')refreshFriends();if(v==='mine')Object.assign(ui.mine,{msg:'',err:'',doing:null})}
+// Move keyboard and screen-reader focus to the new screen's heading (or into an opened dialog) so they aren't left on a button that no longer exists.
+function focusTop(sel){try{const n=app.querySelector&&app.querySelector(sel);if(n){if(!n.hasAttribute('tabindex'))n.setAttribute('tabindex','-1');n.focus({preventScroll:true})}}catch(e){}}
+function go(v){ui.view=v;ui.modal=null;ui.msg='';render();focusTop('h1,h2');window.scrollTo(0,0);if(v==='friends')refreshFriends();if(v==='mine')Object.assign(ui.mine,{msg:'',err:'',doing:null})}
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='note')ui.reflect.note=t.value;if(t.id==='f-name')form.name=t.value;if(t.id==='f-code')social.input=t.value;if(t.id==='m-title')ui.mine.title=t.value;if(t.id==='m-small')ui.mine.small=t.value;if(t.id==='m-note')ui.mine.note=t.value;if(t.id==='f-email')form.email=t.value});
+// coming back to the app on a new day: show today's challenge, not yesterday's
+document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.ready&&ui.view==='today'&&!ui.modal)render()});
+document.addEventListener&&document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.modal){ui.modal=null;render()}});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='authform')submitAuth(document.getElementById('f-pass').value)});
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(ui.undo&&d.act!=='undo'&&d.act!=='swap'&&!d.go)ui.undo=null;   // an undo only makes sense straight after the mistake
   if(d.go)return go(d.go);
   if(d.authmode){form.mode=d.authmode;form.msg='';return render()}
   switch(d.act){
@@ -48,6 +59,10 @@ app.addEventListener('click',e=>{
     case 'signout':return doSignOut(false);
     case 'signout-force':return doSignOut(true);
     case 'delete':ui.modal=dialog('Delete your account?','Your account, streak, levels, reflections and friends will be permanently deleted from DUFF’s servers and from this device. This can’t be undone. Enter your password to confirm.','Delete my account','delete-yes','<label class="field">Password<input id="f-del" type="password" autocomplete="current-password"></label><div id="delmsg" role="status" style="font-size:14px;color:#B3261E"></div>');return render();
+    case 'rest':takeRest();return render();
+    case 'unrest':undoRest();return render();
+    case 'undo':{const had=ui.undo&&ui.undo.kind;if(restore(ui.undo)){ui.undo=null;ui.reflect={moods:[null,null,null],note:''};return had==='done'?go('today'):render()}ui.undo=null;return render()}
+    case 'catchup':catchUp();return render();
     case 'mine-add':{const r=addMine(ui.mine.title,ui.mine.small);ui.mine.err=r==='empty'?'Write what you’ve been putting off first.':r==='full'?'Your list is full. Face one or remove one first.':'';if(!r)Object.assign(ui.mine,{title:'',small:'',msg:''});return render()}
     case 'mine-save':{const x=ui.mine,item=completeMine(x.doing,x.moods,x.mode,x.note);const mode=item?item.done.mode:'full',mv=x.moods.slice();Object.assign(x,{doing:null,moods:[null,null,null],note:'',msg:item?mineReply(mv,mode):''});return render()}
     case 'mine-cancel':ui.mine.doing=null;return render();
@@ -64,6 +79,9 @@ app.addEventListener('click',e=>{
   if(d.mrm){removeMine(d.mrm);return render()}
   if(d.mmode){ui.mine.mode=d.mmode==='small'?'small':'full';return render()}
   if(d.mmood){const[r,i]=d.mmood.split(':').map(Number);ui.mine.moods[r]=i;return render()}
+  if(d.pre!=null){setBefore(+d.pre);return render()}
+  if(d.fav){toggleFav(d.fav);return render()}
+  if(d.again){const r=doAgain(d.again);ui.msg=r==='busy'?'Finish today’s challenge first, then pick this one.':r==='capped'?'You’ve reached today’s limit. Do this one tomorrow.':'';return r?render():go('today')}
   if(d.cheer)return cheerFriend(d.cheer);
   if(d.accept)return answerRequest(d.accept,true);
   if(d.decline)return answerRequest(d.decline,false);
@@ -82,9 +100,9 @@ app.addEventListener('click',e=>{
        if(!S.today||S.today.date!==dstr()||(!S.today.done&&!S.today.committed))S.today=deal();   // keep today's challenge if you've already started it
        save();return go('focus')}
     case 'commit':S.today.committed=true;save();return render();
-    case 'swap':if(S.today.swaps<2){const old=S.today.id;pg(old).skipUntil=addDays(3);S.today=deal({swaps:S.today.swaps+1,bonus:S.today.bonus},[old]);save()}return render();
+    case 'swap':if(S.today.swaps<2){ui.undo=snapshot('swap');const old=S.today.id;pg(old).skipUntil=addDays(3);S.today=deal({swaps:S.today.swaps+1,bonus:S.today.bonus},[old]);save()}return render();
     case 'upgrade':{const t=S.today;if(t&&t.done&&t.mode==='small'&&!t.upgraded){t.mode='full';t.upgraded=true;t.done=false;t.committed=true;save()}return go('today')}
-    case 'reflect':ui.reflect={moods:[null,null,null],note:''};return go('reflect');
+    case 'reflect':ui.reflect={moods:[beforeOf(),null,null],note:''};return go('reflect');
     case 'done':if(!ui.reflect.moods.includes(null))complete();return;
     case 'bonus':if(capped())return render();S.today=deal({bonus:true},[S.today.id]);save();return render();
     case 'retake':ui.qi=0;return go('assess');

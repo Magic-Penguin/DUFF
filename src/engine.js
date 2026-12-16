@@ -1,6 +1,8 @@
 // The rules: placement, ladders, the reflection gate, dealing the daily challenge, and recording a completion. No DOM.
 import { BYID, FOCUS_DESC, MOODS, PACES, PILLARS, PNAME, QS, RUNGS, THEME, TIMES, fill, roll } from './data.js';
-import { S, dstr, keep, save, yest } from './state.js';
+import { S, dstr, keep, save, setState, yest } from './state.js';
+import { bumpStreak, streakNow } from './streak.js';
+export { streakNow };
 import { settings } from './settings.js';
 
 export const STEPS=()=>[...QS[S.path].map(([p,q,o])=>({eyebrow:PNAME[p],lead:'Which sounds most like you?',q,opts:o.map(t=>({t}))})),
@@ -35,7 +37,6 @@ export const focusRank=p=>focusList().indexOf(p);
                 // 0 = top pick, -1 = not chosen
 export const joinNames=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 export const startLevel=p=>PACE_START[pace()][clamp(comfort(p),0,4)];
-export const streakNow=()=>(S.lastDone===dstr()||S.lastDone===yest())?S.streak:0;
 export const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 export const pg=id=>S.prog[id]||(S.prog[id]={f:0,s:0,fok:0,fl:null,last:'',skipUntil:''});
 // a step is cleared when you've done it in full and felt at least “Okay” afterwards, or done it in full twice, or done the small step twice
@@ -124,9 +125,9 @@ export function whyLine(c){const r=S.prog[c.id]||{};
   if(struggling(c.pillar)&&c.level<openLevel(c.pillar)&&!passed(c.id))return 'Stepping back a level to build comfort first.';
   if(passed(c.id)){const st=levelStatus(c.pillar,c.level);return st.stepsOk&&!st.comfy&&c.level===openLevel(c.pillar)?'Building comfort here before the next level.':'A refresher: you’ve done this one, so it’s about keeping it up.'}
   if(focusRank(c.pillar)>=0)return 'One of the areas you chose to grow.';
-  if(comfort(c.pillar)<=1)return 'One of your focus areas.';
+  if(comfort(c.pillar)<=1)return 'One of the areas you find hardest.';
   return ''}
-export function deal(extra,exclude){const id=pick(exclude);return Object.assign({date:dstr(),id,mode:defaultMode(id),vars:roll(),committed:false,done:false,swaps:0,bonus:false},extra)}
+export function deal(extra,exclude,forceId){const id=forceId||pick(exclude);return Object.assign({date:dstr(),id,mode:defaultMode(id),vars:roll(),committed:false,done:false,swaps:0,bonus:false},extra)}
 export function setPath(p){if(S.path===p)return;S.path=p;const t=S.today;
   if(t&&!t.done&&!t.committed)S.today=deal({swaps:t.swaps,bonus:t.bonus});save()}
 export function ensureToday(){if(!S.today||S.today.date!==dstr()||!BYID[S.today.id]){S.today=deal();keep()}}
@@ -137,7 +138,6 @@ export const doneToday=()=>new Set(S.history.filter(h=>h.date===dstr()).map(h=>h
 export const limit=()=>Math.min(DAILY_MAX,settings.dailyLimit);
 export const capped=()=>doneToday()>=limit();
 
-function bumpStreak(){if(S.lastDone!==dstr()){S.streak=S.lastDone===yest()?S.streak+1:1;S.lastDone=dstr()}}
 // ---------- your own challenges: things you've been putting off ----------
 // Kept apart from the ladders. They never change levels, the daily limit or what is dealt, but facing one counts toward the streak.
 export const MINE_MAX=10;
@@ -172,3 +172,67 @@ export function recordCompletion(moods,note){
   return c;
 }
 
+
+// ---------- before you start: how you feel about it, asked once and carried into the reflection ----------
+export function setBefore(i){const t=S.today;if(t&&!t.committed&&!t.done&&Number.isInteger(i)&&i>=0&&i<=4){t.before=t.before===i?undefined:i;if(t.before===undefined)delete t.before;save();return true}return false}
+export const beforeOf=()=>{const b=S.today&&S.today.before;return Number.isInteger(b)&&b>=0&&b<=4?b:null};
+
+// ---------- how it really felt: what you expected against how it turned out ----------
+// Uses everything you've rated (ladder challenges and your own). Null until there are 3.
+export function feelings(){
+  const rows=[...S.history.map(h=>h.moods),...S.mine.filter(m=>m.done).map(m=>m.done.moods)];
+  if(rows.length<3)return null;
+  const before=avg(rows.map(m=>m[0])),after=avg(rows.map(m=>m[2]));
+  return{n:rows.length,before,after,better:rows.filter(m=>m[2]>m[0]).length,same:rows.filter(m=>m[2]===m[0]).length,worse:rows.filter(m=>m[2]<m[0]).length};
+}
+
+// ---------- your week: the last seven days, looked at together ----------
+export function weekly(){
+  const days=[...Array(7)].map((_,i)=>addDays(i-6)),prevDays=[...Array(7)].map((_,i)=>addDays(i-13));
+  const gather=ds=>[...S.history.filter(h=>ds.includes(h.date)).map(h=>({title:h.title,pillar:h.pillar,date:h.date,moods:h.moods})),
+    ...S.mine.filter(m=>m.done&&ds.includes(m.done.date)).map(m=>({title:m.title,pillar:null,date:m.done.date,moods:m.done.moods}))];
+  const items=gather(days),prev=gather(prevDays).length;
+  const best=items.filter(i=>i.moods[2]>i.moods[0]).sort((a,b)=>(b.moods[2]-b.moods[0])-(a.moods[2]-a.moods[0]))[0]||null;
+  return{done:items.length,days:new Set(items.map(i=>i.date)).size,areas:[...new Set(items.map(i=>i.pillar).filter(Boolean))],
+    best:best?{title:best.title,from:best.moods[0],to:best.moods[2]}:null,rests:S.rests.filter(d=>days.includes(d)).length,prev,streak:streakNow()};
+}
+// one warm line for the look-back, in each path's own words
+export function weekLine(w,path){
+  const ex=path==='explorer';
+  if(!w.done)return w.rests?'A quiet week, and that’s allowed. One small step is enough to start again.':'Nothing logged this week yet. One small step is enough to get going.';
+  const span=w.days===1?'on 1 day':'across '+w.days+' days';
+  const what=ex?'You tried '+plural(w.done,'new thing'):'You faced '+plural(w.done,'uncomfortable thing');
+  const more=w.prev>0&&w.done>w.prev?' That’s more than the week before.':w.prev>0&&w.done===w.prev?' Same as the week before. Steady wins.':'';
+  return what+' '+span+'.'+more;
+}
+
+// ---------- saved challenges: the ones you want to do again ----------
+export const FAV_MAX=30;
+export const isFav=id=>S.favs.includes(id);
+export function toggleFav(id){
+  if(!BYID[id])return false;
+  if(isFav(id))S.favs=S.favs.filter(x=>x!==id);
+  else{if(S.favs.length>=FAV_MAX)return false;S.favs.unshift(id)}
+  save();return true;
+}
+export const favList=()=>S.favs.map(id=>BYID[id]).filter(c=>c&&c.path===S.path);
+// Put a saved challenge on Today. '' = done; otherwise why not: 'no' (not saved / other path), 'busy' (you've committed to today's), 'capped' (daily limit reached)
+export function doAgain(id){
+  const c=BYID[id],t=S.today;
+  if(!c||c.path!==S.path||!isFav(id))return 'no';
+  if(t&&t.committed&&!t.done)return 'busy';
+  if(capped())return 'capped';
+  S.today=deal({swaps:t?t.swaps:0,bonus:!!(t&&t.done)},[],id);save();return '';
+}
+
+// ---------- undo: a one-minute way back from a mis-tap ----------
+// ui keeps the snapshot; these only make and read it. A restore puts back everything that was saved, so nothing can be half-undone.
+export const UNDO_MS=60000;
+export const snapshot=kind=>({kind,snap:JSON.stringify(S),at:Date.now()});
+export const undoable=(u,kind)=>!!u&&(!kind||u.kind===kind)&&Date.now()-u.at<UNDO_MS;
+export function restore(u){
+  if(!undoable(u))return false;
+  let o;try{o=JSON.parse(u.snap)}catch(e){return false}
+  if(!o||typeof o!=='object')return false;
+  setState(o);save();return true;
+}

@@ -1,9 +1,9 @@
 // Preferences, kept apart from progress. They live under their own storage key, are checked on the way in,
 // and an invalid or damaged value falls back to the default instead of breaking the app.
 export const SETTINGS_KEY='duff-settings-v1';
-export const DEFAULTS={textSize:'normal',dailyLimit:3};
+export const DEFAULTS={textSize:'normal',dailyLimit:3,motion:'system',contrast:'normal'};
 // every setting and the only values it may hold
-export const CHOICES={textSize:['normal','large'],dailyLimit:[1,2,3]};
+export const CHOICES={textSize:['normal','large','xl'],dailyLimit:[1,2,3],motion:['system','reduce'],contrast:['normal','high']};
 export const settings={...DEFAULTS};
 
 // Return a clean settings object from anything: unknown keys are dropped and bad values become the default.
