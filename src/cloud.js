@@ -37,6 +37,7 @@ export async function loadCloud(){
     if(!snap.exists()||S.savedAt>snap.data().savedAt)pushCloud();
     if(ui.view==='auth'||ui.view==='welcome')ui.view=S.ready?'today':ui.view==='auth'?'welcome':ui.view;
     if(social.invited&&S.ready){social.invited=false;ui.view='friends';refreshFriends()}
+    else if(ui.view==='friends'&&S.ready)refreshFriends();   // refreshed while on Friends: fetch the list once signed in
   }catch(e){account.sync='error';if(ui.view==='auth')ui.view='profile'}
   ui.render();
 }

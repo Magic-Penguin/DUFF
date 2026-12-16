@@ -1,5 +1,5 @@
 // The controller: draws the current view, handles taps, and starts the app.
-import { ui } from './ui.js';
+import { RESTORABLE, ui, viewFromHash } from './ui.js';
 import { mineReply, template } from './coach.js';
 import { S, dstr, fresh, save, setState } from './state.js';
 import { addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav } from './engine.js';
@@ -35,6 +35,7 @@ function render(){
   document.body.classList.toggle('hc',settings.contrast==='high');
   app.innerHTML=V[ui.view]()+(ui.modal?ui.modal:'');
   if(ui.view==='result')paintCoach();
+  try{if(RESTORABLE.includes(ui.view)&&location.hash!=='#'+ui.view)history.replaceState(null,'','#'+ui.view)}catch(e){}   // remember the screen for a refresh
   if(ui.modal)focusTop('[role=dialog] button');
 }
 // Move keyboard and screen-reader focus to the new screen's heading (or into an opened dialog) so they aren't left on a button that no longer exists.
@@ -121,5 +122,6 @@ async function shareInvite(){
 }
 // opened from a friend's invite link: remember the code and take them to Friends once they're signed in
 try{const code=parseInvite(location.search);if(code){social.input=code;social.invited=true;history.replaceState(null,'',location.pathname)}}catch(e){}
+{const v=viewFromHash(location.hash,S.ready);if(v)ui.view=v}   // after a refresh, stay on the screen you were on
 render();
 initAccounts();

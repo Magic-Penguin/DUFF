@@ -332,7 +332,9 @@ friends(){
   const head=`<div class="top-row"><div class="disp" style="font-weight:700;font-size:26px">DUFF</div></div><h1 style="margin:14px 0 18px;font-size:34px">Friends</h1>`;
   const msg=social.msg?`<p role="status" style="margin:0 0 16px;font-size:14px;font-weight:600;color:var(--atext)">${esc(social.msg)}</p>`:'';
   let body;
-  if(!account.user){
+  if(account.status==='loading'){
+    body=card(`${h2}Loading your friends…</h2>${p}One moment.</p>`);
+  }else if(!account.user){
     body=card(`${h2}Hold each other accountable</h2>${p}Add friends and see each other’s streaks and whether today’s challenge is done. You need an account first, so your friends can find you.</p>${social.input?p+'You were invited. Sign in or create an account to accept.</p>':''}<button class="btn" ${accent} data-act="auth">Create account or sign in</button>`);
   }else if(!social.on){
     body=card(`${h2}Do this with a friend</h2>${p}Turn on Friends to get an invite code. Once someone accepts, you can both see:</p>
