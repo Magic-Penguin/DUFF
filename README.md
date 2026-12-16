@@ -4,27 +4,6 @@ A comfort-zone challenge app. You answer a short questionnaire, pick a path (Cha
 
 Live site: https://magic-penguin.github.io/DUFF/
 
-## Run it
-
-The code uses ES modules, so open it over http (double-clicking `index.html` will not work):
-
-```
-python3 -m http.server 8000
-# then open http://localhost:8000
-```
-
-## Run the tests (Node 22, nothing to install)
-
-```
-node tests/run.js           # prints ALL PASSED, or the failures
-node tests/demo-defect.js   # plants bugs in a temporary copy and shows the tests catching them
-node tools/progression-study.js   # simulation that compares level-up rules
-```
-
-## Deploy
-
-GitHub Pages serves the repo root. Bump `VERSION` in `sw.js` when you change files so installed copies refresh.
-
 ## Map
 
 | Path | What it is |
