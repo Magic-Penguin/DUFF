@@ -4,12 +4,12 @@ import { account, form } from './cloud.js';
 import { esc } from './html.js';
 import { CHOICES, settings } from './settings.js';
 import { S, dstr } from './state.js';
-import { LV, STEPS, ansOf, capped, clamp, cleared, comfort, doneToday, eff, ensureToday, floorLevel, focusList, fullOf, gateText, joinNames, limit, doneMine, MINE_MAX, need, openMine, openLevel, pace, passed, route, rungOf, setOf, shown, stage, startLevel, streakNow, theme, tuned, whyLine } from './engine.js';
+import { lv, STEPS, ansOf, capped, clamp, cleared, comfort, doneToday, eff, ensureToday, floorLevel, focusList, fullOf, gateText, joinNames, limit, doneMine, MINE_MAX, need, openMine, openLevel, pace, passed, route, rungOf, retake, setOf, shown, stage, startLevel, streakNow, theme, tuned, whyLine } from './engine.js';
 import { BYID, CAT, MOODS, NSTEPS, PACES, PILLARS, PNAME, RUNGS, TIMES, smallTag } from './data.js';
 import { isInstalled } from './device.js';
 import { showCode, social } from './friends.js';
 import { catchUpDays, restingToday, restsLeft } from './streak.js';
-import { beforeOf, favList, feelings, isFav, plural, undoable, weekLine, weekly } from './engine.js';
+import { beforeOf, favList, feelings, isFav, mineLog, plural, totalDone, totalSmall, undoable, weekLine, weekly } from './engine.js';
 
 export function accountCard(){
   const h2='<h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">';
@@ -24,7 +24,7 @@ export function accountCard(){
   return `<div class="card" style="margin-bottom:18px;padding:20px;gap:12px">
     <div style="display:flex;gap:14px;align-items:center"><div class="avatar" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</div>
       <div style="min-width:0"><div class="disp" style="font-size:22px;font-weight:600">${esc(name)}</div><div style="font-size:13px;color:var(--muted);overflow-wrap:anywhere">${esc(u.email)}</div></div></div>
-    ${p}${since?'Member since '+esc(since)+' · ':''}${S.history.length} ${S.history.length===1?'challenge':'challenges'} done · ${streakNow()}-day streak</p>
+    ${p}${since?'Member since '+esc(since)+' · ':''}${totalDone()} ${totalDone()===1?'challenge':'challenges'} done · ${streakNow()}-day streak</p>
     <p style="margin:0;font-size:13px;font-weight:600;color:${account.sync==='error'?'#B3261E':'var(--atext)'}" aria-live="polite">${sync}</p>
     ${account.sync==='error'?'<button class="btn ghost" data-act="retry">Try again</button>':''}
     <button class="btn ghost" data-act="signout">Sign out</button>
@@ -34,13 +34,13 @@ export function accountCard(){
 export function ladderHTML(c){const lad=RUNGS[c.path][c.pillar],fl=floorLevel(c.pillar),r=rungOf(c);
   const ol=openLevel(c.pillar),seg=x=>`<i class="${x===c?'cur':passed(x.id)?'done':x.level<fl?'skip':x.level>ol?'lock':''}"></i>`;
   const grp=[1,2,3].map(l=>({l,list:lad.filter(x=>x.level===l)})).filter(g=>g.list.length);
-  return `<button class="lad" data-act="ladderinfo" aria-label="${esc(PNAME[c.pillar])} ladder: step ${r.i} of ${r.n}, ${LV[c.level-1]} level. Tap to see how it works."><div class="lh"><b>${esc(PNAME[c.pillar])} ladder</b><span>Step ${r.i} of ${r.n} <span class="q" aria-hidden="true">i</span></span></div><div class="lb">${grp.map(g=>`<div style="flex:${g.list.length}"><div class="lr">${g.list.map(seg).join('')}</div><em class="${g.l===c.level?'on':''}">${LV[g.l-1]}${g.l>ol?' · locked':''}</em></div>`).join('')}</div></button>`}
+  return `<button class="lad" data-act="ladderinfo" aria-label="${esc(PNAME[c.pillar])} ladder: step ${r.i} of ${r.n}, ${lv(c.level-1)} level. Tap to see how it works."><div class="lh"><b>${esc(PNAME[c.pillar])} ladder</b><span>Step ${r.i} of ${r.n} <span class="q" aria-hidden="true">i</span></span></div><div class="lb">${grp.map(g=>`<div style="flex:${g.list.length}"><div class="lr">${g.list.map(seg).join('')}</div><em class="${g.l===c.level?'on':''}">${lv(g.l-1)}${g.l>ol?' · locked':''}</em></div>`).join('')}</div></button>`}
 export function ladderInfo(c){const lad=RUNGS[c.path][c.pillar],r=rungOf(c),n=lad.filter(x=>passed(x.id)).length,fl=floorLevel(c.pillar),sk=lad.some(x=>x.level<fl&&!passed(x.id)&&x!==c);
   const p=t=>`<p style="margin:0;font-size:15px;line-height:1.5;color:#5A5249">${t}</p>`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card"><h2 id="rt" style="margin:0;font-size:22px">How the ladder works</h2>
   ${p('Each of your five areas is a ladder of challenges, from easiest to hardest. This is the <b>'+esc(PNAME[c.pillar])+'</b> ladder, with '+r.n+' steps.')}
-  ${p('It has three levels: <b>Warm-up</b>, <b>Stretch</b> and <b>Bold</b>. Your answers decided where you started.')}
-  ${p('Today’s challenge is <b>step '+r.i+' of '+r.n+'</b>, in the '+LV[c.level-1]+' level. It’s the filled dot with a ring around it.')}
+  ${p('It has three levels: <b>'+lv(0)+'</b>, <b>'+lv(1)+'</b> and <b>'+lv(2)+'</b>. Your answers decided where you started. '+(S.path==='explorer'?'The names describe how far into the unknown a step goes, not how you should feel.':'The names describe the challenge, not how you should feel. You can be nervous at any level, and doing it anyway is the point.'))}
+  ${p('Today’s challenge is <b>step '+r.i+' of '+r.n+'</b>, in the '+lv(c.level-1)+' level. It’s the filled dot with a ring around it.')}
   ${p('You clear a step by doing it and feeling at least “Okay” afterwards. Doing the small step twice also counts. You’ve cleared <b>'+n+' of '+r.n+'</b> here so far.'+(sk?' Dashed steps are below your starting level, so we skip them.':''))}
   ${p('<b>Moving up:</b> '+esc(gateText(c.pillar))+' That’s why the reflection matters: your honest answers decide when the next level opens.')}
   <button class="btn" style="background:var(--accent);color:var(--on)" data-act="reset-no">Got it</button></div></div>`}
@@ -131,6 +131,7 @@ assess(){const st=STEPS()[ui.qi],multi=!!st.multi,fs=multi&&Array.isArray(setOf(
     <div class="eyebrow" style="color:var(--atext)">${esc(st.eyebrow)}</div>
     <h1 style="margin:0;font-size:30px;line-height:1.12" id="qh">${esc(st.q)}</h1>
     <div style="font-size:15px;color:var(--muted)">${esc(st.lead)}</div>
+    ${retake.backup&&ui.qi===0?'<p style="margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted)">Your history and streak stay. Your new answers shape what comes next, and harder levels still unlock through your reflections.</p>':''}
   </div>
   <div role="${multi?'group':'radiogroup'}" aria-labelledby="qh" style="display:flex;flex-direction:column;gap:10px;flex-grow:1">
     ${multi?st.opts.map((o,i)=>{const r=i<5?fs?fs.indexOf(i):-1:-1,on=i<5?r>=0:!!fs&&fs.length===0;return `<button class="opt ${on?'on':''}" role="checkbox" aria-checked="${on}" ${i<5&&r<0&&fs&&fs.length>=st.multi?'aria-disabled="true"':''} data-ans="${i}"><span>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</span>${r>=0?`<span class="rk" aria-label="Priority ${r+1}">${r+1}</span>`:`<span class="dot" style="${on?'background:var(--accent);border:5px solid var(--card)':''}"></span>`}</button>`}).join(''):
@@ -148,7 +149,7 @@ focus(){const order=PILLARS.map(([p,n])=>({p,n,c:comfort(p),w:need(p)})).sort((a
   <h1 style="margin:8px 0 12px;font-size:32px;line-height:1.15">${even?'We’ll work on all five evenly.':theme().focus+esc(top.join(' and '))+'.'}</h1>
   <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--muted)">${theme().why}${fl.length?' '+esc(joinNames(fl))+(fl.length>1?' are':' is')+' your chosen focus, so '+(fl.length>1?'they come':'it comes')+' up even more.':''}</p>
   <div style="display:flex;flex-direction:column;gap:16px">
-    ${order.map(o=>`<div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px"><span>${o.n}</span><span style="color:var(--muted)">Starts at ${LV[startLevel(o.p)-1]}</span></div><div class="bars" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=o.c?'on':''}"></i>`).join('')}</div></div>`).join('')}
+    ${order.map(o=>`<div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px"><span>${o.n}</span><span style="color:var(--muted)">Starts at ${lv(startLevel(o.p)-1)}</span></div><div class="bars" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=o.c?'on':''}"></i>`).join('')}</div></div>`).join('')}
   </div>
   <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--muted)">The bars show how comfortable you are. Each area starts at the level shown. You move up once you’ve cleared several steps and feel comfortable afterwards.</p>
   <div class="card" style="margin-top:20px;padding:18px 20px;gap:8px">
@@ -158,7 +159,7 @@ focus(){const order=PILLARS.map(([p,n])=>({p,n,c:comfort(p),w:need(p)})).sort((a
   ${has?`<div class="card" style="margin-top:14px;padding:18px 20px;gap:8px">
     <div class="eyebrow" style="color:var(--atext)">Your first challenge</div>
     <div class="disp" style="font-size:21px;line-height:1.2">${esc(shown().t)}</div>
-    <div style="font-size:13px;color:var(--muted)">${esc(PNAME[BYID[S.today.id].pillar])} · ${LV[BYID[S.today.id].level-1]}${S.today.mode==='small'?' · starting with the small step':''}</div>
+    <div style="font-size:13px;color:var(--muted)">${esc(PNAME[BYID[S.today.id].pillar])} · ${lv(BYID[S.today.id].level-1)}${S.today.mode==='small'?' · starting with the small step':''}</div>
   </div>`:''}
   <div style="flex-grow:1;min-height:24px"></div>
   <button class="btn" style="background:var(--accent);color:var(--on)" data-go="today">See my first challenge</button>`},
@@ -248,7 +249,7 @@ result(){const h=S.history[0];return `
     <div class="disp" style="font-size:34px;font-weight:700;line-height:1.05">${streakNow()}-day streak</div>
     <div style="font-size:15px;font-weight:600">+${h?(h.xp||(h.mode==='small'?1:2)):0} ${h?PNAME[h.pillar]:''}</div>
   </div>
-  ${(()=>{const c=h&&BYID[h.id];if(!c||c.path!==S.path)return '';const mv=S.today&&S.today.id===h.id&&S.today.moved;return `<div class="card" style="margin-top:14px;border-radius:20px;padding:18px 20px;gap:6px"><div class="eyebrow" style="color:var(--atext)">${esc(PNAME[c.pillar])} ladder</div><div style="font-size:15px;font-weight:600;line-height:1.4">${mv?'You moved up to '+LV[mv-1]+'. Nice work.':esc(gateText(c.pillar))}</div></div>`})()}
+  ${(()=>{const c=h&&BYID[h.id];if(!c||c.path!==S.path)return '';const mv=S.today&&S.today.id===h.id&&S.today.moved;return `<div class="card" style="margin-top:14px;border-radius:20px;padding:18px 20px;gap:6px"><div class="eyebrow" style="color:var(--atext)">${esc(PNAME[c.pillar])} ladder</div><div style="font-size:15px;font-weight:600;line-height:1.4">${mv?'You moved up to '+lv(mv-1)+'. Nice work.':esc(gateText(c.pillar))}</div></div>`})()}
   <div class="card" style="margin-top:18px;border-radius:20px;padding:20px;gap:10px">
     <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)">${I.spark} DUFF coach</div>
     <p class="coach" id="coach" aria-live="polite"></p>
@@ -260,8 +261,12 @@ result(){const h=S.history[0];return `
   <button class="btn" style="${S.today&&S.today.mode==='small'&&!S.today.upgraded?'background:none;border:1.5px solid var(--line);color:var(--ink)':'background:var(--accent);color:var(--on)'}" data-go="progress">See my progress</button>
   <button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-go="today">Back to today</button>`},
 
-progress(){const st=streakNow(),done=S.history.length,small=S.history.filter(h=>h.mode==='small').length;
-  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{l:d.toLocaleDateString(undefined,{weekday:'narrow'}),on:S.history.some(h=>h.date===dstr(d))||S.mine.some(m=>m.done&&m.done.date===dstr(d))}});
+progress(){const st=streakNow(),done=totalDone(),small=totalSmall();
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{l:d.toLocaleDateString(undefined,{weekday:'narrow'}),on:S.history.some(h=>h.date===dstr(d))||mineLog().some(e=>e.date===dstr(d))}});
+  const recent=[...S.history.map(h=>({h,date:h.date})),...mineLog().map(e=>({e,date:e.date}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  const ownRow=e=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(e.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">Your own · ${esc(e.date)}${e.step?' · smaller first step':''}</div></div><div style="color:var(--muted);font-size:12px;white-space:nowrap;text-align:right">${esc(MOODS[e.moods[0]])}<br>→ ${esc(MOODS[e.moods[2]])}</div></div>`;
+  const ownCard=()=>{if(!S.mine.length)return '';const open=openMine(),fin=doneMine().length;
+    return `<div class="card" style="margin-top:18px;padding:18px 20px;gap:0"><h2 style="margin:0 0 8px;font-size:17px;font-family:Inter;letter-spacing:0">Your own challenges</h2>${open.length?open.map(x=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${(x.steps||[]).length?'Smaller step done '+(x.steps.length===1?'once':x.steps.length+' times')+' · waiting for the whole thing':'Not started yet'}</div></div></div>`).join(''):'<p style="margin:0;font-size:14px;color:var(--muted)">Nothing waiting right now.</p>'}${fin?`<p style="margin:10px 0 0;font-size:14px;color:var(--muted)">${plural(fin,'finished challenge')} so far.</p>`:''}<button class="btn ghost" style="margin-top:14px" data-go="mine">Open my list</button></div>`};
   return `
   <div class="top-row"><div class="disp" style="font-weight:700;font-size:26px">DUFF</div></div>
   <h1 style="margin:14px 0 18px;font-size:34px;line-height:1.1">Your growth</h1>
@@ -294,9 +299,10 @@ progress(){const st=streakNow(),done=S.history.length,small=S.history.filter(h=>
     return `<div class="card" style="margin-top:18px;padding:18px 20px;gap:0"><h2 style="margin:0 0 8px;font-size:17px;font-family:Inter;letter-spacing:0">Saved to do again</h2>
     ${ui.msg?`<p role="status" style="margin:0 0 8px;font-size:14px;font-weight:600;color:var(--atext)">${esc(ui.msg)}</p>`:''}
     ${l.map(c=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600">${esc(c.full.t.replace(/\{[^}]*\}/g,'…'))}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(PNAME[c.pillar])}</div></div><div style="display:flex;gap:6px;align-items:center;flex:none"><button class="btn ghost" style="width:auto;min-height:44px;padding:0 14px;font-size:14px" data-again="${c.id}">Do again</button>${favBtn(c.id)}</div></div>`).join('')}</div>`})()}
+  ${ownCard()}
   <div class="card" style="margin:18px 0 24px;padding:18px 20px;gap:0">
     <h2 style="margin:0 0 8px;font-size:17px;font-family:Inter;letter-spacing:0">Recent</h2>
-    ${done?S.history.slice(0,8).map(h=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600">${esc(h.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(PNAME[h.pillar])} · ${esc(h.date)}${h.mode==='small'?' · small step':''}</div></div><div style="color:var(--muted);font-size:12px;white-space:nowrap;text-align:right">${esc(MOODS[h.moods[0]])}<br>→ ${esc(MOODS[h.moods[2]])}</div>${BYID[h.id]&&BYID[h.id].path===S.path?favBtn(h.id):''}</div>`).join(''):'<p style="margin:0;font-size:14px;color:var(--muted)">Nothing yet. Your first challenge is waiting on the Today tab.</p>'}
+    ${recent.length?recent.map(r=>r.e?ownRow(r.e):(h=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600">${esc(h.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(PNAME[h.pillar])} · ${esc(h.date)}${h.mode==='small'?' · small step':''}</div></div><div style="color:var(--muted);font-size:12px;white-space:nowrap;text-align:right">${esc(MOODS[h.moods[0]])}<br>→ ${esc(MOODS[h.moods[2]])}</div>${BYID[h.id]&&BYID[h.id].path===S.path?favBtn(h.id):''}</div>`)(r.h)).join(''):'<p style="margin:0;font-size:14px;color:var(--muted)">Nothing yet. Your first challenge is waiting on the Today tab.</p>'}
   </div>
   ${tabs('progress')}`},
 
@@ -316,12 +322,12 @@ mine(){
       <button class="btn" ${accent} style="${ready?'':'opacity:.4'}" data-act="mine-save" ${ready?'':'disabled'}>Save</button>
       <button class="btn ghost" data-act="mine-cancel">Not now</button>`)}${tabs('today')}`;
   }
-  const msg=m.msg?`<div style="background:var(--accent);color:var(--on);border-radius:24px;padding:20px 22px;margin-bottom:16px;display:flex;flex-direction:column;gap:6px"><div class="eyebrow">${t.won}</div><div style="font-size:16px;line-height:1.5;white-space:pre-line">${esc(m.msg)}</div></div>`:'';
+  const msg=m.msg?`<div style="background:var(--accent);color:var(--on);border-radius:24px;padding:20px 22px;margin-bottom:16px;display:flex;flex-direction:column;gap:6px"><div class="eyebrow">${/small first step/.test(m.msg)?'First step done':t.won}</div><div style="font-size:16px;line-height:1.5;white-space:pre-line">${esc(m.msg)}</div></div>`:'';
   const add=card(`${h2}Add something</h2>${p}${t.intro}</p>
     <label class="field">${t.ask}<input id="m-title" maxlength="80" autocomplete="off" value="${esc(m.title)}" placeholder="${t.ph}"></label>
     <label class="field">A smaller first step <span style="font-weight:500;color:var(--muted)">(optional)</span><input id="m-small" maxlength="160" autocomplete="off" value="${esc(m.small)}" placeholder="${t.ph2}"></label>
     <button class="btn" ${accent} data-act="mine-add">Add to my list</button>${m.err?`<p role="status" style="margin:0;font-size:14px;font-weight:600;color:var(--atext)">${esc(m.err)}</p>`:''}`);
-  const list=open.length?open.map(x=>`<div class="card" style="margin-bottom:12px;padding:18px;gap:10px"><div class="disp" style="font-size:19px;font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div>${x.small?`<div style="font-size:14px;color:var(--muted);overflow-wrap:anywhere">Smaller first step: ${esc(x.small)}</div>`:''}<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button class="btn" ${accent} style="width:auto;min-height:44px;padding:0 20px;font-size:15px" data-mdo="${esc(x.id)}">${t.go}</button><button class="btn" style="background:none;width:auto;min-height:44px;font-size:14px;font-weight:600;color:#B3261E;text-decoration:underline" data-mrm="${esc(x.id)}">Remove</button></div></div>`).join(''):card(`${h2}Nothing waiting</h2>${p}${t.nothing}</p>`);
+  const list=open.length?open.map(x=>`<div class="card" style="margin-bottom:12px;padding:18px;gap:10px"><div class="disp" style="font-size:19px;font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div>${x.small?`<div style="font-size:14px;color:var(--muted);overflow-wrap:anywhere">Smaller first step: ${esc(x.small)}</div>`:''}${(x.steps||[]).length?`<div style="font-size:14px;font-weight:600;color:var(--atext)">Smaller step done ${x.steps.length===1?'once':x.steps.length+' times'}. It stays here until you do the whole thing.</div>`:''}<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button class="btn" ${accent} style="width:auto;min-height:44px;padding:0 20px;font-size:15px" data-mdo="${esc(x.id)}">${t.go}</button><button class="btn" style="background:none;width:auto;min-height:44px;font-size:14px;font-weight:600;color:#B3261E;text-decoration:underline" data-mrm="${esc(x.id)}">Remove</button></div></div>`).join(''):card(`${h2}Nothing waiting</h2>${p}${t.nothing}</p>`);
   const faced=dn.length?`<div class="eyebrow" style="margin:18px 2px 12px;color:var(--atext)">${t.done}</div>`+dn.slice(0,10).map(x=>`<div class="hist"><div><div style="font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(x.done.date)}${x.done.mode==='small'?' · smaller first step':''}</div></div><div style="color:var(--muted);font-size:12px;white-space:nowrap;text-align:right">${esc(MOODS[x.done.moods[0]])}<br>→ ${esc(MOODS[x.done.moods[2]])}</div></div>`).join(''):'';
   return `${head}${msg}${add}<div class="eyebrow" style="margin:6px 2px 12px;color:var(--atext)">${t.waiting}</div>${list}${faced}${tabs('today')}`},
 

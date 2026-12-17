@@ -28,6 +28,6 @@ export function mineReply(m,mode){
     :d===1?`You started at “${b}” and finished at “${a}”. You went and looked, and that’s how new things stop being unknown.`
     :d===0?`You felt about the same the whole way through, and that’s fine. You know something now that you didn’t before.`
     :`It wasn’t what you hoped, and finding that out still counts as exploring.`;
-    return e+(mode==='small'?'\n\nThat was the small first step. The whole thing will feel closer now.':'\n\nYou can cross that one off.')}
-  return msg+(mode==='small'?'\n\nThat was the small first step. The full thing will feel closer now.':'\n\nYou can be proud of that one.');
+    return e+(mode==='small'?'\n\nThat was the small first step. It stays on your list until you do the whole thing, and that will feel closer now.':'\n\nYou can cross that one off.')}
+  return msg+(mode==='small'?'\n\nThat was the small first step. It stays on your list until you do the whole thing, and that will feel closer now.':'\n\nYou can be proud of that one.');
 }

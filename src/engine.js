@@ -16,7 +16,10 @@ export const shown=()=>{const t=S.today,c=BYID[t.id],x=t.mode==='small'?c.small:
 // Each pillar is a ladder of challenges, easiest first (see RUNGS). Your answers decide which rung you start on,
 // completing challenges moves you up, and the app never hands out something far above or below where you are.
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export const LV=['Warm-up','Stretch','Bold'];
+// level names differ by path: Challengers face fear, Explorers head into the unknown; finishing a ladder is "Beyond" on both
+export const LEVELS={challenger:['Uneasy','Daring','Fearless'],explorer:['Curious','Venturing','Uncharted']};
+export const lv=i=>LEVELS[S.path||'challenger'][i];
+export const BEYOND='Beyond';
 export const PACE_START=[[1,1,1,2,2],[1,1,2,2,3],[1,2,2,3,3]];
    // starting level by [pace][comfort]
 export const BUDGET=[15,30,60,Infinity];
@@ -36,7 +39,12 @@ export const focusList=()=>{const f=eff().focus,l=Array.isArray(f)?f:typeof f===
 export const focusRank=p=>focusList().indexOf(p);
                 // 0 = top pick, -1 = not chosen
 export const joinNames=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
-export const startLevel=p=>PACE_START[pace()][clamp(comfort(p),0,4)];
+// After a retake, new answers can never start you above the level you had already earned (S.caps), so harder levels still come from reflections.
+export const startLevel=p=>Math.min(PACE_START[pace()][clamp(comfort(p),0,4)],(S.caps||{})[ukey(p)]??3);
+export const retake={backup:null};
+export function beginRetake(){if(!retake.backup)retake.backup=JSON.parse(JSON.stringify(setOf(S.path)))}
+export function cancelRetake(){if(retake.backup){S.sets[S.path]=retake.backup;retake.backup=null}}
+export function finishRetake(){const b=retake.backup;retake.backup=null;if(!b)return;const nw=S.sets[S.path];S.sets[S.path]=b;const old={};for(const[p]of PILLARS)old[p]=openLevel(p);S.sets[S.path]=nw;if(!S.caps)S.caps={};for(const[p]of PILLARS){if(entries(p).length||S.unlocked[ukey(p)])S.caps[ukey(p)]=old[p];else delete S.caps[ukey(p)]}}
 export const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 export const pg=id=>S.prog[id]||(S.prog[id]={f:0,s:0,fok:0,fl:null,last:'',skipUntil:''});
 // a step is cleared when you've done it in full and felt at least “Okay” afterwards, or done it in full twice, or done the small step twice
@@ -78,14 +86,14 @@ export const route=p=>ladder(p).filter(c=>c.level>=startLevel(p));
 export const cleared=p=>route(p).filter(c=>passed(c.id)).length;
 export const mastered=p=>openLevel(p)===3&&levelStatus(p,3).ready;
 export const curLevel=p=>{const f=ladder(p).find(c=>c.level>=floorLevel(p)&&c.level<=openLevel(p)&&!passed(c.id));return f?f.level:openLevel(p)};
-export const stage=p=>mastered(p)?'Mastered':LV[curLevel(p)-1];
+export const stage=p=>mastered(p)?BEYOND:lv(curLevel(p)-1);
 export const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 // plain-language status for the next level: used on the result screen, the ladder explainer and Progress
 export function gateText(p,short){const o=openLevel(p),st=levelStatus(p,o);
-  if(mastered(p))return short?'Top level cleared':'You’ve cleared this whole ladder. Refreshers keep it fresh.';
-  const goal=o<3?'unlock '+LV[o]:'finish this ladder',feel=st.after==null?null:MOODS[clamp(Math.round(st.after),0,4)].toLowerCase();
-  if(!st.stepsOk){const k=st.need-st.cleared;return short?plural(k,'more step')+' to '+goal:'Clear '+plural(k,'more step')+' in '+LV[o-1]+' to '+goal+', and feel at least “Okay” afterwards.'}
-  if(!st.comfy)return short?'Building comfort before '+(o<3?LV[o]:'mastery'):'You’ve cleared the steps here. We’ll keep practicing this level until it feels at least “Okay” afterwards'+(feel?' (lately: '+feel+')':'')+', then you’ll '+goal+'.'+(st.tries>=8?' If it keeps feeling hard, you can retake the questions and choose a gentler pace.':'');
+  if(mastered(p))return short?'Top level cleared':'You’ve gone beyond what you knew here. Refreshers keep it fresh.';
+  const goal=o<3?'unlock '+lv(o):'finish this ladder',feel=st.after==null?null:MOODS[clamp(Math.round(st.after),0,4)].toLowerCase();
+  if(!st.stepsOk){const k=st.need-st.cleared;return short?plural(k,'more step')+' to '+goal:'Clear '+plural(k,'more step')+' at the '+lv(o-1)+' level to '+goal+', and feel at least “Okay” afterwards.'}
+  if(!st.comfy)return short?'Building comfort before '+(o<3?lv(o):'the end of this ladder'):'You’ve cleared the steps here. We’ll keep practicing this level until it feels at least “Okay” afterwards'+(feel?' (lately: '+feel+')':'')+', then you’ll '+goal+'.'+(st.tries>=8?' If it keeps feeling hard, you can retake the questions and choose a gentler pace.':'');
   return short?'Ready to move up':'You’re ready to move up.'}
 // which pillar comes up: the least comfortable, your chosen focus, and less of the one you just did
 export const need=p=>{let w=Math.max(1,[16,9,4,2,1][clamp(comfort(p),0,4)]/(1+(S.xp[p]||0)/8));const r=focusRank(p);if(r>=0)w*=[2.5,1.8,1.4][r];return w};
@@ -148,17 +156,24 @@ export function addMine(title,small){
   title=tidy(title,80);small=tidy(small,160);
   if(!title)return 'empty';
   if(openMine().length>=MINE_MAX)return 'full';
-  S.mine.unshift({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),title,small,added:dstr(),done:null});
+  S.mine.unshift({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),title,small,added:dstr(),steps:[],done:null});
   while(S.mine.length>30){const i=S.mine.map(m=>!!m.done).lastIndexOf(true);if(i<0)break;S.mine.splice(i,1)}   // keep the newest 30, dropping the oldest finished ones first
   save();return '';
 }
 export function removeMine(id){S.mine=S.mine.filter(m=>m.id!==id);save()}
+// A smaller first step is recorded and counts toward your streak, but the challenge stays on your list until you do the whole thing (or remove it).
 export function completeMine(id,moods,mode,note){
   const m=S.mine.find(x=>x.id===id&&!x.done);
   if(!m||!Array.isArray(moods)||moods.length!==3||!moods.every(v=>Number.isInteger(v)&&v>=0&&v<=4))return null;
-  m.done={date:dstr(),mode:mode==='small'&&m.small?'small':'full',moods:moods.slice(),note:tidy(note,500)};
+  const rec={date:dstr(),moods:moods.slice(),note:tidy(note,500)};
+  if(mode==='small'&&m.small)m.steps=[rec,...(m.steps||[])].slice(0,20);
+  else m.done={date:rec.date,mode:'full',moods:rec.moods,note:rec.note};
   bumpStreak();save();return m;
 }
+// Everything you've done on your own challenges, newest first: smaller steps and finished ones.
+export const mineLog=()=>S.mine.flatMap(m=>[...(m.steps||[]).map(s=>({id:m.id,title:m.title,date:s.date,moods:s.moods,step:true})),...(m.done?[{id:m.id,title:m.title,date:m.done.date,moods:m.done.moods,step:false}]:[])]).sort((a,b)=>b.date.localeCompare(a.date));
+export const totalDone=()=>S.history.length+mineLog().length;
+export const totalSmall=()=>S.history.filter(h=>h.mode==='small').length+S.mine.reduce((n,m)=>n+(m.steps||[]).length,0);
 // Record a finished challenge: history, xp, streak, per-step progress and any level unlock. Returns the challenge.
 export function recordCompletion(moods,note){
   const t=S.today,c=BYID[t.id];
@@ -180,7 +195,7 @@ export const beforeOf=()=>{const b=S.today&&S.today.before;return Number.isInteg
 // ---------- how it really felt: what you expected against how it turned out ----------
 // Uses everything you've rated (ladder challenges and your own). Null until there are 3.
 export function feelings(){
-  const rows=[...S.history.map(h=>h.moods),...S.mine.filter(m=>m.done).map(m=>m.done.moods)];
+  const rows=[...S.history.map(h=>h.moods),...mineLog().map(e=>e.moods)];
   if(rows.length<3)return null;
   const before=avg(rows.map(m=>m[0])),after=avg(rows.map(m=>m[2]));
   return{n:rows.length,before,after,better:rows.filter(m=>m[2]>m[0]).length,same:rows.filter(m=>m[2]===m[0]).length,worse:rows.filter(m=>m[2]<m[0]).length};
@@ -190,7 +205,7 @@ export function feelings(){
 export function weekly(){
   const days=[...Array(7)].map((_,i)=>addDays(i-6)),prevDays=[...Array(7)].map((_,i)=>addDays(i-13));
   const gather=ds=>[...S.history.filter(h=>ds.includes(h.date)).map(h=>({title:h.title,pillar:h.pillar,date:h.date,moods:h.moods})),
-    ...S.mine.filter(m=>m.done&&ds.includes(m.done.date)).map(m=>({title:m.title,pillar:null,date:m.done.date,moods:m.done.moods}))];
+    ...mineLog().filter(e=>ds.includes(e.date)).map(e=>({title:e.title,pillar:null,date:e.date,moods:e.moods}))];
   const items=gather(days),prev=gather(prevDays).length;
   const best=items.filter(i=>i.moods[2]>i.moods[0]).sort((a,b)=>(b.moods[2]-b.moods[0])-(a.moods[2]-a.moods[0]))[0]||null;
   return{done:items.length,days:new Set(items.map(i=>i.date)).size,areas:[...new Set(items.map(i=>i.pillar).filter(Boolean))],

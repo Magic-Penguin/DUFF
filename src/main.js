@@ -2,7 +2,7 @@
 import { RESTORABLE, ui, viewFromHash } from './ui.js';
 import { mineReply, template } from './coach.js';
 import { S, dstr, fresh, save, setState } from './state.js';
-import { addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav } from './engine.js';
+import { addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav, beginRetake, cancelRetake, finishRetake, retake } from './engine.js';
 import { BYID, NSTEPS, PILLARS } from './data.js';
 import { V, ladderInfo } from './views.js';
 import { addFriend, answerRequest, cheerFriend, deleteAccount, disableSharing, doSignOut, enableSharing, form, initAccounts, loadCloud, newCode, refreshFriends, removeFriend, resetPassword, submitAuth } from './cloud.js';
@@ -64,7 +64,7 @@ app.addEventListener('click',e=>{
     case 'undo':{const had=ui.undo&&ui.undo.kind;if(restore(ui.undo)){ui.undo=null;ui.reflect={moods:[null,null,null],note:''};return had==='done'?go('today'):render()}ui.undo=null;return render()}
     case 'catchup':catchUp();return render();
     case 'mine-add':{const r=addMine(ui.mine.title,ui.mine.small);ui.mine.err=r==='empty'?'Write what you’ve been putting off first.':r==='full'?'Your list is full. Face one or remove one first.':'';if(!r)Object.assign(ui.mine,{title:'',small:'',msg:''});return render()}
-    case 'mine-save':{const x=ui.mine,item=completeMine(x.doing,x.moods,x.mode,x.note);const mode=item?item.done.mode:'full',mv=x.moods.slice();Object.assign(x,{doing:null,moods:[null,null,null],note:'',msg:item?mineReply(mv,mode):''});return render()}
+    case 'mine-save':{const x=ui.mine,item=completeMine(x.doing,x.moods,x.mode,x.note);const mode=item&&!item.done?'small':'full',mv=x.moods.slice();Object.assign(x,{doing:null,moods:[null,null,null],note:'',msg:item?mineReply(mv,mode):''});return render()}
     case 'mine-cancel':ui.mine.doing=null;return render();
     case 'friends-on':return enableSharing();
     case 'friends-add':return addFriend(social.input);
@@ -88,15 +88,15 @@ app.addEventListener('click',e=>{
   if(d.unfriend){social.target=d.unfriend;ui.modal=dialog('Remove this friend?','You’ll stop seeing each other’s progress. You can add each other again later with a code.','Remove friend','unfriend-yes');return render()}
   if(d.path){setPath(d.path);return render()}
   if(d.setpath){setPath(d.setpath);return render()}
-  if(d.ans!=null){const x=setOf(S.path),v=+d.ans;if(ui.qi<5)x.a[ui.qi]=v;else if(ui.qi===5){let f=Array.isArray(x.focus)?x.focus.slice():[];if(v===5)f=[];else if(f.includes(v))f=f.filter(i=>i!==v);else if(f.length<3)f.push(v);x.focus=f}else if(ui.qi===6)x.pace=v;else x.time=v;save();return render()}
+  if(d.ans!=null){const x=setOf(S.path),v=+d.ans;if(ui.qi<5)x.a[ui.qi]=v;else if(ui.qi===5){let f=Array.isArray(x.focus)?x.focus.slice():[];if(v===5)f=[];else if(f.includes(v))f=f.filter(i=>i!==v);else if(f.length<3)f.push(v);x.focus=f}else if(ui.qi===6)x.pace=v;else x.time=v;if(!retake.backup)save();return render()}
   if(d.set){const[k,v]=d.set.split(':');setSetting(k,v);return render()}
   if(d.mode){S.today.mode=d.mode;save();return render()}
   if(d.mood){const[r,i]=d.mood.split(':').map(Number);ui.reflect.moods[r]=i;return render()}
   switch(d.act){
     case 'start':ui.qi=0;return go(S.ready?'today':'assess');
-    case 'qback':if(ui.qi>0){ui.qi--;return render()}return go(S.ready?'profile':'welcome');
+    case 'qback':if(ui.qi>0){ui.qi--;return render()}if(S.ready){cancelRetake();return go('profile')}return go('welcome');
     case 'qnext':if(ui.qi<NSTEPS-1){ui.qi++;return render()}
-      {setOf(S.path).done=true;S.ready=true;
+      {finishRetake();setOf(S.path).done=true;S.ready=true;
        if(!S.today||S.today.date!==dstr()||(!S.today.done&&!S.today.committed))S.today=deal();   // keep today's challenge if you've already started it
        save();return go('focus')}
     case 'commit':S.today.committed=true;save();return render();
@@ -105,7 +105,7 @@ app.addEventListener('click',e=>{
     case 'reflect':ui.reflect={moods:[beforeOf(),null,null],note:''};return go('reflect');
     case 'done':if(!ui.reflect.moods.includes(null))complete();return;
     case 'bonus':if(capped())return render();S.today=deal({bonus:true},[S.today.id]);save();return render();
-    case 'retake':ui.qi=0;return go('assess');
+    case 'retake':beginRetake();ui.qi=0;return go('assess');
     case 'reset':ui.modal=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card"><h2 id="rt" style="margin:0;font-size:22px">Erase everything?</h2><p style="margin:0;font-size:15px;color:#5A5249">Your streak, levels and reflections will be gone for good, including the copy in your account.</p><button class="btn" style="background:#B3261E;color:#fff" data-act="reset-yes">Erase my progress</button><button class="btn ghost" data-act="reset-no">Cancel</button></div></div>`;return render();
     case 'ladderinfo':if(S.today&&BYID[S.today.id]){ui.modal=ladderInfo(BYID[S.today.id]);return render()}return;
     case 'reset-no':ui.modal=null;return render();
