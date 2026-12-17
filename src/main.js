@@ -2,8 +2,8 @@
 import { RESTORABLE, ui, viewFromHash } from './ui.js';
 import { mineReply, template } from './coach.js';
 import { S, dstr, fresh, save, setState } from './state.js';
-import { ownCount, ownCrossed, addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav, beginRetake, cancelRetake, finishRetake, retake } from './engine.js';
-import { BYID, NSTEPS, PILLARS } from './data.js';
+import { ownCount, ownCrossed, addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav, beginRetake, cancelRetake, finishRetake, retake, flow, partial, qCount, switchPath, cancelPathQuestions, finishPathQuestions, needsPathQuestions, beginPathQuestions } from './engine.js';
+import { BYID, PILLARS } from './data.js';
 import { V, ladderInfo } from './views.js';
 import { addFriend, answerRequest, cheerFriend, deleteAccount, disableSharing, doSignOut, enableSharing, form, initAccounts, loadCloud, newCode, refreshFriends, removeFriend, resetPassword, submitAuth } from './cloud.js';
 import { inviteLink, parseInvite, showCode, social } from './friends.js';
@@ -27,6 +27,8 @@ function complete(){
   ui.view='result';render();
 }
 function render(){
+  // a path with no answers of its own (a first switch, or an older account) asks its five questions before anything else
+  if(needsPathQuestions()&&!retake.backup&&ui.view!=='assess'&&ui.view!=='auth'){if(!partial())beginPathQuestions();ui.qi=0;ui.view='assess'}
   if(S.ready)PILLARS.forEach(([p])=>refreshUnlock(p));   // keep unlocked levels current for whatever is on screen
   document.documentElement&&document.documentElement.style.setProperty('--accent',theme().accent);
   document.documentElement&&['tint','on','atext'].forEach(k=>document.documentElement.style.setProperty('--'+k,theme()[k]));
@@ -90,16 +92,16 @@ app.addEventListener('click',e=>{
   if(d.decline)return answerRequest(d.decline,false);
   if(d.unfriend){social.target=d.unfriend;ui.modal=dialog('Remove this friend?','You’ll stop seeing each other’s progress. You can add each other again later with a code.','Remove friend','unfriend-yes');return render()}
   if(d.path){setPath(d.path);return render()}
-  if(d.setpath){setPath(d.setpath);return render()}
+  if(d.setpath){if(switchPath(d.setpath)){ui.qi=0;return go('assess')}return render()}
   if(d.ans!=null){const x=setOf(S.path),v=+d.ans;if(ui.qi<5)x.a[ui.qi]=v;else if(ui.qi===5){let f=Array.isArray(x.focus)?x.focus.slice():[];if(v===5)f=[];else if(f.includes(v))f=f.filter(i=>i!==v);else if(f.length<3)f.push(v);x.focus=f}else if(ui.qi===6)x.pace=v;else x.time=v;if(!retake.backup)save();return render()}
   if(d.set){const[k,v]=d.set.split(':');setSetting(k,v);return render()}
   if(d.mode){S.today.mode=d.mode;save();return render()}
   if(d.mood){const[r,i]=d.mood.split(':').map(Number);ui.reflect.moods[r]=i;return render()}
   switch(d.act){
     case 'start':ui.qi=0;return go(S.ready?'today':'assess');
-    case 'qback':if(ui.qi>0){ui.qi--;return render()}if(S.ready){cancelRetake();return go('profile')}return go('welcome');
-    case 'qnext':if(ui.qi<NSTEPS-1){ui.qi++;return render()}
-      {finishRetake();setOf(S.path).done=true;S.ready=true;
+    case 'qback':if(ui.qi>0){ui.qi--;return render()}if(partial()){if(cancelPathQuestions())return go('profile');return render()}if(S.ready){cancelRetake();return go('profile')}return go('welcome');
+    case 'qnext':if(ui.qi<qCount()-1){ui.qi++;return render()}
+      {finishRetake();finishPathQuestions();setOf(S.path).done=true;S.ready=true;
        if(!S.today||S.today.date!==dstr()||(!S.today.done&&!S.today.committed))S.today=deal();   // keep today's challenge if you've already started it
        save();return go('focus')}
     case 'commit':S.today.committed=true;save();return render();

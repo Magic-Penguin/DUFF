@@ -1,5 +1,5 @@
 // DUFF service worker: opens instantly and works offline. Bump VERSION when you want everyone to refresh the saved files.
-const VERSION='duff-v15';
+const VERSION='duff-v16';
 const FILES=['./','./index.html','./privacy.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./src/main.js','./src/ui.js','./src/state.js','./src/data.js','./src/engine.js','./src/coach.js','./src/cloud.js','./src/views.js','./src/html.js','./src/device.js','./src/settings.js','./src/friends.js','./src/streak.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

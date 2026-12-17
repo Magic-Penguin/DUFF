@@ -1,5 +1,5 @@
 // The rules: placement, ladders, the reflection gate, dealing the daily challenge, and recording a completion. No DOM.
-import { BYID, FOCUS_DESC, MOODS, PACES, PILLARS, PNAME, QS, RUNGS, THEME, TIMES, fill, roll } from './data.js';
+import { BYID, FOCUS_DESC, MOODS, NSTEPS, PACES, PILLARS, PNAME, QS, RUNGS, THEME, TIMES, fill, roll } from './data.js';
 import { S, dstr, keep, save, setState, yest } from './state.js';
 import { bumpStreak, streakNow } from './streak.js';
 export { streakNow };
@@ -27,8 +27,8 @@ export const BUDGET=[15,30,60,Infinity];
 export const DEFAULT_SET={a:[2,2,2,2,2],focus:[],pace:1,time:2};
 export const blank=()=>({a:[null,null,null,null,null],focus:null,pace:null,time:null,done:false});
 export const setOf=path=>S.sets[path]||(S.sets[path]=blank());
-// the answers that apply right now: this path's own, else the other path's, else middle-of-the-road defaults
-export const eff=()=>{const own=S.sets[S.path];if(own&&own.done)return own;const o=S.sets[S.path==='explorer'?'challenger':'explorer'];return o&&o.done?o:DEFAULT_SET};
+// the answers that apply right now: this path's own (answers are never borrowed from the other path), else middle-of-the-road defaults
+export const eff=()=>{const own=S.sets[S.path];return own&&own.done?own:DEFAULT_SET};
 export const tuned=()=>!!(S.sets[S.path]&&S.sets[S.path].done);
 export const ansOf=i=>{const x=S.sets[S.path];if(!x)return null;const v=i<5?x.a[i]:i===5?x.focus:i===6?x.pace:x.time;return v==null?null:v};
 export const comfort=p=>eff().a[PILLARS.findIndex(x=>x[0]===p)]??2;
@@ -136,6 +136,29 @@ export function whyLine(c){const r=S.prog[c.id]||{};
   if(comfort(c.pillar)<=1)return 'One of the areas you find hardest.';
   return ''}
 export function deal(extra,exclude,forceId){const id=forceId||pick(exclude);return Object.assign({date:dstr(),id,mode:defaultMode(id),vars:roll(),committed:false,done:false,swaps:0,bonus:false},extra)}
+// ---------- the first time you switch paths ----------
+// A path you haven't answered for yet asks its own five questions. Focus, pace and time describe you, not the path, so they carry over.
+export const flow={partial:false,from:null};
+// only counts while it's really that path's first questions (a stale flag can't shorten a normal questionnaire)
+export const partial=()=>flow.partial&&S.ready&&!tuned();
+export const qCount=()=>partial()?5:NSTEPS;
+const other=p=>p==='explorer'?'challenger':'explorer';
+export function beginPathQuestions(from){
+  const o=S.sets[from||other(S.path)],keep=o&&o.done?o:null,x=S.sets[S.path];
+  if(!x||!x.done)S.sets[S.path]={a:[null,null,null,null,null],focus:keep&&Array.isArray(keep.focus)?keep.focus.slice():keep?[]:null,pace:keep?keep.pace:null,time:keep?keep.time:null,done:false};
+  flow.partial=!!keep;flow.from=keep?(from||other(S.path)):null}
+export const needsPathQuestions=()=>S.ready&&!tuned();
+// switching: a path you've already answered for just opens; a new one starts its questions (returns true)
+export function switchPath(p){
+  if(S.path===p)return false;
+  const t=S.sets[p];
+  if(!S.ready||(t&&t.done)){setPath(p);return false}
+  const prev=S.path;S.path=p;beginPathQuestions(prev);save();return true}
+// backing out of those questions puts you back where you were
+export function cancelPathQuestions(){
+  if(!flow.partial||!flow.from)return false;
+  const from=flow.from;delete S.sets[S.path];S.path=from;flow.partial=false;flow.from=null;save();return true}
+export function finishPathQuestions(){flow.partial=false;flow.from=null}
 export function setPath(p){if(S.path===p)return;S.path=p;const t=S.today;
   if(t&&!t.done&&!t.committed)S.today=deal({swaps:t.swaps,bonus:t.bonus});save()}
 export function ensureToday(){if(!S.today||S.today.date!==dstr()||!BYID[S.today.id]){S.today=deal();keep()}}

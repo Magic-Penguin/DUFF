@@ -5,11 +5,11 @@ import { esc } from './html.js';
 import { CHOICES, settings } from './settings.js';
 import { S, dstr } from './state.js';
 import { lv, STEPS, ansOf, capped, clamp, cleared, comfort, doneToday, eff, ensureToday, floorLevel, focusList, fullOf, gateText, joinNames, limit, doneMine, MINE_MAX, need, openMine, openLevel, pace, passed, route, rungOf, retake, setOf, shown, stage, startLevel, streakNow, theme, tuned, whyLine } from './engine.js';
-import { BYID, CAT, MOODS, NSTEPS, PACES, PILLARS, PNAME, RUNGS, TIMES, smallTag } from './data.js';
+import { BYID, CAT, MOODS, PACES, PILLARS, PNAME, RUNGS, TIMES, smallTag } from './data.js';
 import { isInstalled } from './device.js';
 import { showCode, social } from './friends.js';
 import { catchUpDays, restingToday, restsLeft } from './streak.js';
-import { ownCount, ownMilestone, beforeOf, favList, feelings, isFav, mineLog, plural, totalDone, totalSmall, undoable, weekLine, weekly } from './engine.js';
+import { partial, qCount, ownCount, ownMilestone, beforeOf, favList, feelings, isFav, mineLog, plural, totalDone, totalSmall, undoable, weekLine, weekly } from './engine.js';
 
 export function accountCard(){
   const h2='<h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">';
@@ -72,7 +72,6 @@ export const restCard=()=>{
   if(st>0&&left>0)return `<div style="margin:0 0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="font-size:13px;line-height:1.4;color:var(--muted)">Not today? A rest day keeps your ${st}-day streak. ${left} left this week.</div><button class="btn ghost" style="width:auto;min-height:44px;padding:0 18px;font-size:15px;flex:none" data-act="rest">Rest today</button></div>`;
   return '';
 };
-export const nudge=()=>S.ready&&!tuned()?`<div class="card" style="margin:0 0 20px;padding:18px 20px;gap:10px"><div class="eyebrow" style="color:var(--atext)">Tune ${S.path==='explorer'?'Explorer':'Challenger'} to you</div><p style="margin:0;font-size:14px;line-height:1.5;color:#5A5249">Your starting levels still come from the other path’s questions. Eight quick questions will fit these challenges to you.</p><button class="btn ghost" data-act="retake">Answer the questions</button></div>`:'';
 // ---------- icons ----------
 export const I={
 back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -125,12 +124,13 @@ auth(){const up=form.mode==='signup';return `
 
 assess(){const st=STEPS()[ui.qi],multi=!!st.multi,fs=multi&&Array.isArray(setOf(S.path).focus)?setOf(S.path).focus:null,sel=multi?(fs?1:null):ansOf(ui.qi);return `
   <div class="top-row"><button class="icon-btn" data-act="qback" aria-label="${ui.qi?'Previous question':S.ready?'Back to profile':'Back to welcome'}">${I.back}</button>
-  <div style="font-size:13px;font-weight:600;color:var(--muted)">Question ${ui.qi+1} of ${NSTEPS}</div><div style="width:44px"></div></div>
-  <div class="bars" style="margin-top:20px;grid-template-columns:repeat(${NSTEPS},minmax(0,1fr))">${[...Array(NSTEPS)].map((_,i)=>`<i class="${i<=ui.qi?'on':''}"></i>`).join('')}</div>
+  <div style="font-size:13px;font-weight:600;color:var(--muted)">Question ${ui.qi+1} of ${qCount()}</div><div style="width:44px"></div></div>
+  <div class="bars" style="margin-top:20px;grid-template-columns:repeat(${qCount()},minmax(0,1fr))">${[...Array(qCount())].map((_,i)=>`<i class="${i<=ui.qi?'on':''}"></i>`).join('')}</div>
   <div style="display:flex;flex-direction:column;gap:10px;margin:28px 0 20px">
     <div class="eyebrow" style="color:var(--atext)">${esc(st.eyebrow)}</div>
     <h1 style="margin:0;font-size:30px;line-height:1.12" id="qh">${esc(st.q)}</h1>
     <div style="font-size:15px;color:var(--muted)">${esc(st.lead)}</div>
+    ${partial()&&ui.qi===0?`<p style="margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted)">This is your first time on the ${S.path==='explorer'?'Explorer':'Challenger'} path, so here are five quick questions just for it. Your focus, pace and time carry over, and your progress stays safe.</p>`:''}
     ${retake.backup&&ui.qi===0?'<p style="margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted)">Your history and streak stay. Your new answers shape what comes next, and harder levels still unlock through your reflections.</p>':''}
   </div>
   <div role="${multi?'group':'radiogroup'}" aria-labelledby="qh" style="display:flex;flex-direction:column;gap:10px;flex-grow:1">
@@ -138,7 +138,7 @@ assess(){const st=STEPS()[ui.qi],multi=!!st.multi,fs=multi&&Array.isArray(setOf(
     st.opts.map((o,i)=>`<button class="opt ${sel===i?'on':''}" role="radio" aria-checked="${sel===i}" data-ans="${i}"><span>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</span><span class="dot" style="${sel===i?'background:var(--accent);border:5px solid var(--card)':''}"></span></button>`).join('')}
     ${st.note?`<p style="margin:2px 4px 0;font-size:13px;line-height:1.4;color:var(--muted)">${esc(st.note)}</p>`:''}
   </div>
-  <button class="btn" style="margin-top:24px;${sel==null?'background:var(--line);color:var(--muted)':'background:var(--accent);color:var(--on)'}" data-act="qnext" ${sel==null?'disabled':''}>${ui.qi===NSTEPS-1?'See my plan':'Next'}</button>`},
+  <button class="btn" style="margin-top:24px;${sel==null?'background:var(--line);color:var(--muted)':'background:var(--accent);color:var(--on)'}" data-act="qnext" ${sel==null?'disabled':''}>${ui.qi===qCount()-1?'See my plan':'Next'}</button>`},
 
 focus(){const order=PILLARS.map(([p,n])=>({p,n,c:comfort(p),w:need(p)})).sort((a,b)=>b.w-a.w);
   const max=order[0].w,even=order.every(o=>o.w===max),top=order.filter(o=>o.w>=max*.6).slice(0,2).map(o=>o.n);
@@ -216,7 +216,6 @@ today(){ensureToday();const t=S.today,c=BYID[t.id],x=shown(),st=streakNow();
   ${undoBar()}
   ${restCard()}
   ${mineCard()}
-  ${nudge()}
   <div class="steps" style="margin:20px 0 24px" aria-label="Today’s progress">${['Open','Receive','Commit','Do','Reflect'].map((l,i)=>`<div class="${i<=stepIdx?'on':''}"><b></b>${l}</div>`).join('')}</div>
   ${tabs('today')}`},
 
@@ -383,7 +382,7 @@ profile(){return `
       <button class="${S.path==='challenger'?'on':''}" aria-pressed="${S.path==='challenger'}" data-setpath="challenger">Challenger</button>
       <button class="${S.path==='explorer'?'on':''}" aria-pressed="${S.path==='explorer'}" data-setpath="explorer">Explorer</button>
     </div>
-    <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">${S.path==='explorer'?'Do the Unknown: new places, foods, skills and experiences.':'Do the Uncomfortable: face the things that make you uneasy.'} Each path has its own challenges. A challenge you’ve already committed to stays.</p>
+    <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">${S.path==='explorer'?'Do the Unknown: new places, foods, skills and experiences.':'Do the Uncomfortable: face the things that make you uneasy.'} Each path has its own challenges and its own starting questions. The first time you switch to a path, you answer five quick questions for it. A challenge you’ve already committed to stays.</p>
   </div>
   <div class="card" style="margin-top:18px;padding:20px;gap:14px">
     <h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">Settings and accessibility</h2>
