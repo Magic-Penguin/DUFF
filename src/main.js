@@ -2,7 +2,7 @@
 import { RESTORABLE, ui, viewFromHash } from './ui.js';
 import { mineReply, template } from './coach.js';
 import { S, dstr, fresh, save, setState } from './state.js';
-import { addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav, beginRetake, cancelRetake, finishRetake, retake } from './engine.js';
+import { ownCount, ownCrossed, addDays, addMine, beforeOf, capped, completeMine, deal, doAgain, pg, removeMine, recordCompletion, refreshUnlock, restore, setBefore, setOf, setPath, snapshot, theme, toggleFav, beginRetake, cancelRetake, finishRetake, retake } from './engine.js';
 import { BYID, NSTEPS, PILLARS } from './data.js';
 import { V, ladderInfo } from './views.js';
 import { addFriend, answerRequest, cheerFriend, deleteAccount, disableSharing, doSignOut, enableSharing, form, initAccounts, loadCloud, newCode, refreshFriends, removeFriend, resetPassword, submitAuth } from './cloud.js';
@@ -35,6 +35,8 @@ function render(){
   app.innerHTML=V[ui.view]()+(ui.modal?ui.modal:'');
   if(ui.view==='result')paintCoach();
   try{if(RESTORABLE.includes(ui.view)&&location.hash!=='#'+ui.view)history.replaceState(null,'','#'+ui.view)}catch(e){}   // remember the screen for a refresh
+  // while a pop-up is open, the page behind it can't scroll
+  document.documentElement&&document.documentElement.classList&&document.documentElement.classList.toggle('lock',!!ui.modal);
   if(ui.modal)focusTop('[role=dialog] button');
 }
 // Move keyboard and screen-reader focus to the new screen's heading (or into an opened dialog) so they aren't left on a button that no longer exists.
@@ -46,6 +48,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 document.addEventListener&&document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.modal){ui.modal=null;render()}});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='authform')submitAuth(document.getElementById('f-pass').value)});
 app.addEventListener('click',e=>{
+  if(ui.modal&&e.target.classList&&e.target.classList.contains('modal')){ui.modal=null;social.target=null;return render()}   // tapping outside the card closes it
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(ui.undo&&d.act!=='undo'&&d.act!=='swap'&&!d.go)ui.undo=null;   // an undo only makes sense straight after the mistake
   if(d.go)return go(d.go);
@@ -63,8 +66,8 @@ app.addEventListener('click',e=>{
     case 'unrest':undoRest();return render();
     case 'undo':{const had=ui.undo&&ui.undo.kind;if(restore(ui.undo)){ui.undo=null;ui.reflect={moods:[null,null,null],note:''};return had==='done'?go('today'):render()}ui.undo=null;return render()}
     case 'catchup':catchUp();return render();
-    case 'mine-add':{const r=addMine(ui.mine.title,ui.mine.small);ui.mine.err=r==='empty'?'Write what you’ve been putting off first.':r==='full'?'Your list is full. Face one or remove one first.':'';if(!r)Object.assign(ui.mine,{title:'',small:'',msg:''});return render()}
-    case 'mine-save':{const x=ui.mine,item=completeMine(x.doing,x.moods,x.mode,x.note);const mode=item&&!item.done?'small':'full',mv=x.moods.slice();Object.assign(x,{doing:null,moods:[null,null,null],note:'',msg:item?mineReply(mv,mode):''});return render()}
+    case 'mine-add':{const r=addMine(ui.mine.title,ui.mine.small);ui.mine.err=r==='empty'?(S.path==='explorer'?'Write what you’ve been meaning to try first.':'Write what you’ve been putting off first.'):r==='full'?'Your list is full. '+(S.path==='explorer'?'Try one':'Face one')+' or remove one first.':'';if(!r)Object.assign(ui.mine,{title:'',small:'',msg:''});return render()}
+    case 'mine-save':{const x=ui.mine,n0=ownCount(),item=completeMine(x.doing,x.moods,x.mode,x.note);const mode=item&&!item.done?'small':'full',mv=x.moods.slice();Object.assign(x,{doing:null,moods:[null,null,null],note:'',msg:item?mineReply(mv,mode)+(ownCrossed(n0,ownCount())?'\n\nMilestone: '+ownCrossed(n0,ownCount())+'.':''):''});return render()}
     case 'mine-cancel':ui.mine.doing=null;return render();
     case 'friends-on':return enableSharing();
     case 'friends-add':return addFriend(social.input);

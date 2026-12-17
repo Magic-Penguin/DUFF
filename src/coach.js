@@ -12,9 +12,12 @@ export function template(c,mode,m,note){
     :d===0?`You felt about the same the whole way through, and that’s fine. Not every discovery is loud — you still went and looked.`
     :`This one wasn’t what you hoped, and finding that out still counts as exploring.`;
   if(note)msg+=` Hold on to what you noticed — it’ll help next time.`;
-  const tip=mode==='small'?'Next time: try the full challenge. You’ve already done the hardest part, which is starting.':'Next time: notice the moment right before you act. That’s the moment you’re training.';
-  const explore=mode==='small'?'Next time: try the full challenge and see what else is there.':'Next time: pick the option you know the least about.';
-  return msg+'\n\n'+(S.path==='explorer'?explore:tip);
+  // a different closing tip each time, so it doesn't repeat verbatim after every challenge
+  const TIPS={challenger:['Next time: notice the moment right before you act. That’s the moment you’re training.','Next time: start within a minute of deciding. Waiting is where the dread grows.','Next time: say out loud what you’re about to do, then do it.','Next time: guess how it will feel, then compare that with how it actually felt.'],
+    explorer:['Next time: notice what surprises you. Surprise means you’re somewhere new.','Next time: ask one question about it before you start, and find the answer while you’re there.','Next time: do it a little differently from how you’d normally choose to.','Next time: tell someone what you found, even if it’s small.']};
+  const k=(S.history||[]).length%4;
+  const tip=mode==='small'?(S.path==='explorer'?'Next time: try the full challenge and see what else is there.':'Next time: try the full challenge. You’ve already done the hardest part, which is starting.'):TIPS[S.path==='explorer'?'explorer':'challenger'][k];
+  return msg+'\n\n'+tip;
 }
 
 // The reply after facing one of your own challenges.

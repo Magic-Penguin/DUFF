@@ -113,8 +113,9 @@ nav.tabs button{border:0;background:none;display:flex;flex-direction:column;alig
 nav.tabs button.on{color:var(--ink);font-weight:700}
 .coach{white-space:pre-line;margin:0;font-size:16px;line-height:1.5}
 .hist{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding:12px 0;border-top:1px solid var(--soft);font-size:14px}
-.modal{position:fixed;inset:0;background:rgba(20,20,20,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px}
-.modal .card{max-width:420px;width:100%}
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px;overflow:hidden;overscroll-behavior:contain}
+.modal .card{max-width:420px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;flex:0 1 auto}
+html.lock,html.lock body{overflow:hidden;height:100%}
 </style>
 
 <script type="module" src="src/main.js"></script>

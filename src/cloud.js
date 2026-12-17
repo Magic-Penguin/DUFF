@@ -71,7 +71,7 @@ export async function submitAuth(password){
 }
 export async function resetPassword(){
   if(!FB)return;const email=form.email.trim();
-  if(!email){form.msg='Type your email first, then tap “Forgot password?”.';return ui.render()}
+  if(!email){form.msg='Type your email first, then tap “Forgot password?”';return ui.render()}
   try{await FB.auth.sendPasswordResetEmail(FB.a,email);form.msg='If that email has an account, a reset link is on its way. Check spam too.'}catch(e){form.msg=authError(e)}
   ui.render();
 }
@@ -140,7 +140,7 @@ export async function enableSharing(){
     if(!code)throw 0;
     await FB.store.setDoc(ref('codes',code),{uid:account.user.uid,name:myName().slice(0,40)});
     social.code=code;social.on=true;lastPublished='';await publishProfile(true);
-  }catch(e){social.msg='Couldn’t turn on friends. Please try again.'}
+  }catch(e){social.msg='Couldn’t turn on Friends. Please try again.'}
   social.busy=false;await refreshFriends();
 }
 export async function newCode(){
@@ -201,7 +201,7 @@ export async function eraseSharing(uid){
 export async function disableSharing(){
   if(!FB||!account.user)return;social.busy=true;ui.modal=null;ui.render();
   try{await eraseSharing(account.user.uid);Object.assign(social,{on:false,code:'',friends:[],requests:[],cheers:[],cheered:{},msg:'Friends is off, and what you shared has been deleted.'})}
-  catch(e){social.msg='Couldn’t finish turning friends off. Please try again.'}
+  catch(e){social.msg='Couldn’t finish turning Friends off. Please try again.'}
   social.busy=false;ui.render();
 }
 // saving the local copy also pushes to the account when someone is signed in, and updates what friends see

@@ -9,7 +9,7 @@ import { BYID, CAT, MOODS, NSTEPS, PACES, PILLARS, PNAME, RUNGS, TIMES, smallTag
 import { isInstalled } from './device.js';
 import { showCode, social } from './friends.js';
 import { catchUpDays, restingToday, restsLeft } from './streak.js';
-import { beforeOf, favList, feelings, isFav, mineLog, plural, totalDone, totalSmall, undoable, weekLine, weekly } from './engine.js';
+import { ownCount, ownMilestone, beforeOf, favList, feelings, isFav, mineLog, plural, totalDone, totalSmall, undoable, weekLine, weekly } from './engine.js';
 
 export function accountCard(){
   const h2='<h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">';
@@ -109,7 +109,7 @@ welcome(){return `
 auth(){const up=form.mode==='signup';return `
   <div class="top-row" style="justify-content:flex-start"><button class="icon-btn" data-act="auth-back" aria-label="Back">${I.back}</button></div>
   <h1 style="margin:16px 0 8px;font-size:34px;line-height:1.1">${up?'Create your account':'Welcome back'}</h1>
-  <p style="margin:0 0 18px;font-size:15px;color:var(--muted);line-height:1.5">${up?'Keep your progress and reflections, on any phone.':'Sign in to pick up where you left off.'}</p>
+  <p style="margin:0 0 18px;font-size:15px;color:var(--muted);line-height:1.5">${up?'Keep your progress and reflections on any phone.':'Sign in to pick up where you left off.'}</p>
   <div class="seg" role="group" aria-label="Account" style="margin-bottom:18px">
     <button class="${up?'on':''}" aria-pressed="${up}" data-authmode="signup">Create account</button>
     <button class="${up?'':'on'}" aria-pressed="${!up}" data-authmode="signin">Sign in</button></div>
@@ -121,7 +121,7 @@ auth(){const up=form.mode==='signup';return `
     <button type="submit" class="btn" style="background:var(--accent);color:var(--on)" ${form.busy||account.status!=='ready'?'disabled':''}>${form.busy?'One moment…':up?'Create account':'Sign in'}</button>
   </form>
   ${up?'':'<button class="btn" style="background:none;min-height:48px;font-size:15px;font-weight:600;text-decoration:underline" data-act="forgot">Forgot password?</button>'}
-  <p style="font-size:13px;color:var(--muted);text-align:center;margin:12px 0">By continuing you agree to the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink)">Privacy Policy</a>.</p>`},
+  <p style="font-size:13px;color:var(--muted);text-align:center;margin:12px 0">By continuing, you agree to the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink)">Privacy Policy</a>.</p>`},
 
 assess(){const st=STEPS()[ui.qi],multi=!!st.multi,fs=multi&&Array.isArray(setOf(S.path).focus)?setOf(S.path).focus:null,sel=multi?(fs?1:null):ansOf(ui.qi);return `
   <div class="top-row"><button class="icon-btn" data-act="qback" aria-label="${ui.qi?'Previous question':S.ready?'Back to profile':'Back to welcome'}">${I.back}</button>
@@ -266,7 +266,7 @@ progress(){const st=streakNow(),done=totalDone(),small=totalSmall();
   const recent=[...S.history.map(h=>({h,date:h.date})),...mineLog().map(e=>({e,date:e.date}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
   const ownRow=e=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(e.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">Your own · ${esc(e.date)}${e.step?' · smaller first step':''}</div></div><div style="color:var(--muted);font-size:12px;white-space:nowrap;text-align:right">${esc(MOODS[e.moods[0]])}<br>→ ${esc(MOODS[e.moods[2]])}</div></div>`;
   const ownCard=()=>{if(!S.mine.length)return '';const open=openMine(),fin=doneMine().length;
-    return `<div class="card" style="margin-top:18px;padding:18px 20px;gap:0"><h2 style="margin:0 0 8px;font-size:17px;font-family:Inter;letter-spacing:0">Your own challenges</h2>${open.length?open.map(x=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${(x.steps||[]).length?'Smaller step done '+(x.steps.length===1?'once':x.steps.length+' times')+' · waiting for the whole thing':'Not started yet'}</div></div></div>`).join(''):'<p style="margin:0;font-size:14px;color:var(--muted)">Nothing waiting right now.</p>'}${fin?`<p style="margin:10px 0 0;font-size:14px;color:var(--muted)">${plural(fin,'finished challenge')} so far.</p>`:''}<button class="btn ghost" style="margin-top:14px" data-go="mine">Open my list</button></div>`};
+    return `<div class="card" style="margin-top:18px;padding:18px 20px;gap:0"><h2 style="margin:0 0 8px;font-size:17px;font-family:Inter;letter-spacing:0">Your own challenges</h2>${open.length?open.map(x=>`<div class="hist" style="align-items:center"><div style="flex:1 1 140px;min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${(x.steps||[]).length?'Smaller step done '+(x.steps.length===1?'once':x.steps.length+' times')+' · waiting for the whole thing':'Not started yet'}</div></div></div>`).join(''):'<p style="margin:0;font-size:14px;color:var(--muted)">Nothing waiting right now.</p>'}${fin?`<p style="margin:10px 0 0;font-size:14px;color:var(--muted)">${plural(fin,'finished challenge')} so far.</p>`:''}${(()=>{const ms=ownMilestone(ownCount());return ms.label?`<p style="margin:12px 0 0;font-size:14px;font-weight:600;color:var(--atext)">Milestone: ${esc(ms.label)}${ms.next?'. Next one at '+ms.next:''}.</p>`:''})()}<p style="margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.5">These count toward your streak and insights, not your levels.</p><button class="btn ghost" style="margin-top:14px" data-go="mine">Open my list</button></div>`};
   return `
   <div class="top-row"><div class="disp" style="font-weight:700;font-size:26px">DUFF</div></div>
   <h1 style="margin:14px 0 18px;font-size:34px;line-height:1.1">Your growth</h1>
@@ -329,7 +329,9 @@ mine(){
     <button class="btn" ${accent} data-act="mine-add">Add to my list</button>${m.err?`<p role="status" style="margin:0;font-size:14px;font-weight:600;color:var(--atext)">${esc(m.err)}</p>`:''}`);
   const list=open.length?open.map(x=>`<div class="card" style="margin-bottom:12px;padding:18px;gap:10px"><div class="disp" style="font-size:19px;font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div>${x.small?`<div style="font-size:14px;color:var(--muted);overflow-wrap:anywhere">Smaller first step: ${esc(x.small)}</div>`:''}${(x.steps||[]).length?`<div style="font-size:14px;font-weight:600;color:var(--atext)">Smaller step done ${x.steps.length===1?'once':x.steps.length+' times'}. It stays here until you do the whole thing.</div>`:''}<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button class="btn" ${accent} style="width:auto;min-height:44px;padding:0 20px;font-size:15px" data-mdo="${esc(x.id)}">${t.go}</button><button class="btn" style="background:none;width:auto;min-height:44px;font-size:14px;font-weight:600;color:#B3261E;text-decoration:underline" data-mrm="${esc(x.id)}">Remove</button></div></div>`).join(''):card(`${h2}Nothing waiting</h2>${p}${t.nothing}</p>`);
   const faced=dn.length?`<div class="eyebrow" style="margin:18px 2px 12px;color:var(--atext)">${t.done}</div>`+dn.slice(0,10).map(x=>`<div class="hist"><div><div style="font-weight:600;overflow-wrap:anywhere">${esc(x.title)}</div><div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(x.done.date)}${x.done.mode==='small'?' · smaller first step':''}</div></div><div style="color:var(--muted);font-size:12px;white-space:nowrap;text-align:right">${esc(MOODS[x.done.moods[0]])}<br>→ ${esc(MOODS[x.done.moods[2]])}</div></div>`).join(''):'';
-  return `${head}${msg}${add}<div class="eyebrow" style="margin:6px 2px 12px;color:var(--atext)">${t.waiting}</div>${list}${faced}${tabs('today')}`},
+  const ms=ownMilestone(ownCount()),msTxt=ms.label?'Milestone: '+ms.label+(ms.next?'. Next one at '+ms.next+'.':'.'):'';
+  const rule=`<div style="margin:-6px 2px 16px;display:flex;flex-direction:column;gap:6px"><p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">These count toward your streak and your insights, not your levels. Levels come from the daily ladder.</p>${msTxt?`<p style="margin:0;font-size:14px;font-weight:600;color:var(--atext)">${esc(msTxt)}</p>`:''}</div>`;
+  return `${head}${msg}${rule}${add}<div class="eyebrow" style="margin:6px 2px 12px;color:var(--atext)">${t.waiting}</div>${list}${faced}${tabs('today')}`},
 
 friends(){
   const h2='<h2 style="margin:0;font-size:17px;font-family:Inter;letter-spacing:0">',p='<p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">';
@@ -345,7 +347,7 @@ friends(){
   }else if(!social.on){
     body=card(`${h2}Do this with a friend</h2>${p}Turn on Friends to get an invite code. Once someone accepts, you can both see:</p>
       <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--muted)"><li>your name</li><li>your current streak</li><li>how many challenges you did this week</li><li>whether you did today’s challenge or are taking a rest day</li><li>which areas you’ve worked on this week</li></ul>
-      ${p}They never see your reflections, feelings, challenge text or email. You can turn it off any time, and everything you shared is deleted.</p>
+      ${p}They never see your reflections, feelings, challenge text or email. You can turn it off anytime, and everything you shared is deleted.</p>
       <button class="btn" ${accent} data-act="friends-on" ${social.busy?'disabled':''}>${social.busy?'Working…':'Turn on Friends'}</button>`);
   }else{
     const link=social.code;

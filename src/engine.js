@@ -93,7 +93,7 @@ export function gateText(p,short){const o=openLevel(p),st=levelStatus(p,o);
   if(mastered(p))return short?'Top level cleared':'You’ve gone beyond what you knew here. Refreshers keep it fresh.';
   const goal=o<3?'unlock '+lv(o):'finish this ladder',feel=st.after==null?null:MOODS[clamp(Math.round(st.after),0,4)].toLowerCase();
   if(!st.stepsOk){const k=st.need-st.cleared;return short?plural(k,'more step')+' to '+goal:'Clear '+plural(k,'more step')+' at the '+lv(o-1)+' level to '+goal+', and feel at least “Okay” afterwards.'}
-  if(!st.comfy)return short?'Building comfort before '+(o<3?lv(o):'the end of this ladder'):'You’ve cleared the steps here. We’ll keep practicing this level until it feels at least “Okay” afterwards'+(feel?' (lately: '+feel+')':'')+', then you’ll '+goal+'.'+(st.tries>=8?' If it keeps feeling hard, you can retake the questions and choose a gentler pace.':'');
+  if(!st.comfy)return short?'Building comfort before '+(o<3?lv(o):'finishing this ladder'):'You’ve cleared the steps here. We’ll keep practicing this level until it feels at least “Okay” afterwards'+(feel?' (lately: '+feel+')':'')+', then you’ll '+goal+'.'+(st.tries>=8?' If it keeps feeling hard, you can retake the questions and choose a gentler pace.':'');
   return short?'Ready to move up':'You’re ready to move up.'}
 // which pillar comes up: the least comfortable, your chosen focus, and less of the one you just did
 export const need=p=>{let w=Math.max(1,[16,9,4,2,1][clamp(comfort(p),0,4)]/(1+(S.xp[p]||0)/8));const r=focusRank(p);if(r>=0)w*=[2.5,1.8,1.4][r];return w};
@@ -172,6 +172,11 @@ export function completeMine(id,moods,mode,note){
 }
 // Everything you've done on your own challenges, newest first: smaller steps and finished ones.
 export const mineLog=()=>S.mine.flatMap(m=>[...(m.steps||[]).map(s=>({id:m.id,title:m.title,date:s.date,moods:s.moods,step:true})),...(m.done?[{id:m.id,title:m.title,date:m.done.date,moods:m.done.moods,step:false}]:[])]).sort((a,b)=>b.date.localeCompare(a.date));
+export const ownCount=()=>mineLog().length;
+const OWN_MILES=[[1,'You chose your first one'],[5,'Five things you chose yourself'],[10,'Ten things you chose yourself'],[25,'Twenty-five things you chose yourself'],[50,'Fifty things you chose yourself']];
+// Own challenges don't move the ladder, so they get their own milestones. Returns the newest one reached (or null) and the next target (or null).
+export const ownMilestone=n=>{const got=OWN_MILES.filter(m=>n>=m[0]).pop();const nxt=OWN_MILES.find(m=>n<m[0]);return{label:got?got[1]:null,next:nxt?nxt[0]:null}};
+export const ownCrossed=(a,b)=>{const m=OWN_MILES.filter(m=>a<m[0]&&b>=m[0]).pop();return m?m[1]:null};
 export const totalDone=()=>S.history.length+mineLog().length;
 export const totalSmall=()=>S.history.filter(h=>h.mode==='small').length+S.mine.reduce((n,m)=>n+(m.steps||[]).length,0);
 // Record a finished challenge: history, xp, streak, per-step progress and any level unlock. Returns the challenge.
