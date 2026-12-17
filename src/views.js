@@ -211,7 +211,7 @@ today(){ensureToday();const t=S.today,c=BYID[t.id],x=shown(),st=streakNow();
       <button class="btn" style="background:var(--accent);color:var(--on)" data-act="commit">${theme().go}</button>
       <button class="btn ghost" style="border:0;color:#000${t.swaps>=2?';opacity:.5':''}" data-act="swap" ${t.swaps>=2?'disabled':''}>${t.swaps>=2?'No swaps left today':'Not this one — show me another ('+(2-t.swaps)+' left)'}</button>`}
   </div>
-  <p style="font-size:12px;color:var(--muted);margin:12px 4px 0;line-height:1.4">Uncomfortable ≠ unsafe. Skip or adapt anything that doesn’t feel right.</p>`}
+  <p style="font-size:12px;color:var(--muted);margin:16px 4px;line-height:1.4">Uncomfortable ≠ unsafe. Skip or adapt anything that doesn’t feel right.</p>`}
   ${undoBar()}
   ${restCard()}
   ${mineCard()}
@@ -390,12 +390,6 @@ profile(){return `
       <div style="font-size:14px;font-weight:600">Text size</div>
       <div class="seg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Text size">
         ${CHOICES.textSize.map(t=>`<button class="${settings.textSize===t?'on':''}" aria-pressed="${settings.textSize===t}" data-set="textSize:${t}">${{normal:'Standard',large:'Larger',xl:'Largest'}[t]}</button>`).join('')}
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <div style="font-size:14px;font-weight:600">Motion</div>
-      <div class="seg" role="group" aria-label="Motion">
-        ${CHOICES.motion.map(t=>`<button class="${settings.motion===t?'on':''}" aria-pressed="${settings.motion===t}" data-set="motion:${t}">${t==='reduce'?'Reduce motion':'Match my device'}</button>`).join('')}
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">

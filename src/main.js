@@ -31,7 +31,6 @@ function render(){
   document.documentElement&&document.documentElement.style.setProperty('--accent',theme().accent);
   document.documentElement&&['tint','on','atext'].forEach(k=>document.documentElement.style.setProperty('--'+k,theme()[k]));
   document.documentElement.style.setProperty('--zoom',{normal:'1',large:'1.15',xl:'1.3'}[settings.textSize]||'1');
-  document.body.classList.toggle('reduce',settings.motion==='reduce');   // "system" leaves it to the device's own setting (see the CSS)
   document.body.classList.toggle('hc',settings.contrast==='high');
   app.innerHTML=V[ui.view]()+(ui.modal?ui.modal:'');
   if(ui.view==='result')paintCoach();
